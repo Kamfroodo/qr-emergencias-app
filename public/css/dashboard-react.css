@@ -230,42 +230,16 @@ textarea.form-control {
 }
 
 /* ==========================================================================
-   BANNER DE LA PANTALLA PRINCIPAL
-   La imagen se muestra completa (sin recortar sus textos) con una altura
-   limitada; los costados se rellenan con la misma imagen difuminada.
+   FONDO DE LA PANTALLA PRINCIPAL
+   Ilustración de las escenas de asistencia, fija y tenue detrás del
+   contenido (z-index -1 la deja por debajo de la barra y las tarjetas).
    ========================================================================== */
-.scene-banner {
-  max-width: 1280px;
-  margin: 1.5rem auto 0;
-  padding: 0 1.5rem;
-}
-
-.scene-banner-frame {
-  position: relative;
-  height: clamp(170px, 32vw, 420px);
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  background: #0b1220;
-}
-
-.scene-banner-frame::before {
+body::before {
   content: '';
-  position: absolute;
-  inset: -30px;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
   background: url('/img/escenas-emergencia.jpg') center / cover no-repeat;
-  filter: blur(28px) brightness(0.45);
-}
-
-.scene-banner-frame img {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-@media (max-width: 640px) {
-  .scene-banner { margin-top: 1rem; padding: 0 1rem; }
-  .scene-banner-frame { border-radius: 12px; }
+  opacity: 0.18;
+  pointer-events: none;
 }

@@ -47,6 +47,17 @@
       pointer-events: none;
       z-index: 0;
     }
+    /* Ilustración de las escenas de asistencia como fondo fijo y tenue,
+       igual que en la pantalla principal */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: url('/img/escenas-emergencia.jpg') center / cover no-repeat;
+      opacity: 0.18;
+      pointer-events: none;
+    }
     .container {
       position: relative;
       z-index: 1;
@@ -91,15 +102,6 @@
       text-align: center;
       margin-bottom: 0.6rem;
       letter-spacing: -0.02em;
-    }
-    /* Ilustración de las escenas de asistencia, completa y al ancho de la tarjeta */
-    .scene-image {
-      display: block;
-      width: 100%;
-      height: auto;
-      margin-bottom: 1.5rem;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
     }
     .highlight-pink {
       background: var(--accent-gradient);
@@ -376,8 +378,6 @@
       </div>
       <div class="brand-badge">QR EMERGENCIAS</div>
     </header>
-
-    <img class="scene-image" src="/img/escenas-emergencia.jpg" width="1600" height="826" alt="Ilustración: paramédicos escanean el código QR de emergencia de un ciclista accidentado, una adulta mayor, un niño y un excursionista en la montaña">
 
     <!-- Hero Title -->
     <h1 class="hero-title">Tu plan <span class="highlight-pink">ya está listo</span>.</h1>
