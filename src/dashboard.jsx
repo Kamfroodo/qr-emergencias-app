@@ -579,20 +579,20 @@ function AccessLogModal({ profile, entries, error, onRotate, onClose }) {
           <button className="btn-close" type="button" onClick={onClose} aria-label="Cerrar">×</button>
         </header>
         <div className="modal-body" style={{ padding: '1.25rem' }}>
-          <p style={{ color: '#94a3b8', fontSize: '0.85rem', marginBottom: '1rem' }}>
+          <p style={{ color: '#5b6577', fontSize: '0.85rem', marginBottom: '1rem' }}>
             Cada vez que alguien escanea el QR queda registrado aquí durante 180 días. Si ves escaneos que no esperabas, regenera el QR para invalidar el actual.
           </p>
           {entries === null && <p role="status">Cargando…</p>}
-          {error && <p role="alert" style={{ color: '#ef233c' }}>{error}</p>}
+          {error && <p role="alert" style={{ color: '#d90429' }}>{error}</p>}
           {entries && !error && entries.length === 0 && <p>Todavía no hay escaneos registrados.</p>}
           {entries && entries.length > 0 && (
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '0.5rem' }}>
               {entries.map((entry, index) => {
                 const [title, detail] = ACCESS_EVENT_LABELS[entry.event]?.[entry.outcome] || [entry.event, entry.outcome];
                 return (
-                  <li key={`${entry.createdAt}-${index}`} style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', padding: '0.6rem 0.8rem', borderRadius: '10px', background: '#0d1729', border: '1px solid #1e2c47' }}>
-                    <span><strong>{title}</strong><br /><span style={{ color: '#94a3b8', fontSize: '0.8rem' }}>{detail}</span></span>
-                    <time dateTime={entry.createdAt} style={{ color: '#94a3b8', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>{new Date(entry.createdAt).toLocaleString()}</time>
+                  <li key={`${entry.createdAt}-${index}`} style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', padding: '0.6rem 0.8rem', borderRadius: '10px', background: '#faf6f0', border: '1px solid #e6dfd5' }}>
+                    <span><strong>{title}</strong><br /><span style={{ color: '#5b6577', fontSize: '0.8rem' }}>{detail}</span></span>
+                    <time dateTime={entry.createdAt} style={{ color: '#5b6577', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>{new Date(entry.createdAt).toLocaleString()}</time>
                   </li>
                 );
               })}
@@ -644,7 +644,7 @@ function PlanModal({ currentPlanName, onClose }) {
       <section className="modal-content profile-modal" role="dialog" aria-modal="true" style={{ maxWidth: '640px' }}>
         <header className="modal-header">
           <div>
-            <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#ef233c', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#d90429', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
               DASHLAB · QR EMERGENCIAS
             </div>
             <h2 className="modal-title" style={{ fontSize: '1.4rem', fontWeight: 900 }}>
@@ -654,7 +654,7 @@ function PlanModal({ currentPlanName, onClose }) {
           <button className="btn-close" type="button" onClick={onClose} aria-label="Cerrar">×</button>
         </header>
         <div className="modal-body" style={{ padding: '1.25rem' }}>
-          <p style={{ color: '#94a3b8', fontSize: '0.88rem', marginBottom: '1.25rem' }}>
+          <p style={{ color: '#5b6577', fontSize: '0.88rem', marginBottom: '1.25rem' }}>
             Para contratar, renovar o cambiar de plan, contacta al administrador. Estos son los planes disponibles:
           </p>
           <div style={{ display: 'grid', gap: '0.85rem' }}>
@@ -666,36 +666,36 @@ function PlanModal({ currentPlanName, onClose }) {
                   style={{
                     padding: '1.1rem 1.25rem',
                     borderRadius: '14px',
-                    border: isSelected ? '2px solid #ef233c' : '1px solid #1e2c47',
-                    background: isSelected ? 'linear-gradient(135deg, rgba(239, 35, 60, 0.15) 0%, rgba(13, 23, 41, 0.95) 100%)' : '#0d1729',
+                    border: isSelected ? '2px solid #ef233c' : '1px solid #e6dfd5',
+                    background: isSelected ? 'linear-gradient(135deg, rgba(239, 35, 60, 0.08) 0%, #ffffff 100%)' : '#ffffff',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     transition: 'all 0.2s ease',
-                    boxShadow: isSelected ? '0 0 20px rgba(239, 35, 60, 0.25)' : 'none',
+                    boxShadow: isSelected ? '0 6px 18px rgba(217, 4, 41, 0.15)' : '0 1px 3px rgba(74, 52, 28, 0.06)',
                   }}
                 >
                   <div style={{ flex: 1, paddingRight: '1rem' }}>
-                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#94a3b8', letterSpacing: '0.08em', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#5b6577', letterSpacing: '0.08em', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                       {p.tag}
                       {p.badge && (
-                        <span style={{ fontSize: '0.65rem', padding: '0.15rem 0.45rem', background: 'rgba(239,35,60,0.2)', border: '1px solid rgba(239,35,60,0.5)', color: '#ff4d6d', borderRadius: '999px' }}>
+                        <span style={{ fontSize: '0.65rem', padding: '0.15rem 0.45rem', background: '#fdecee', border: '1px solid rgba(217,4,41,0.35)', color: '#d90429', borderRadius: '999px' }}>
                           {p.badge}
                         </span>
                       )}
                     </div>
-                    <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#fff', margin: '0.2rem 0' }}>{p.name}</div>
-                    <div style={{ fontSize: '0.85rem', color: '#94a3b8' }}>{p.features}</div>
+                    <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#1d2433', margin: '0.2rem 0' }}>{p.name}</div>
+                    <div style={{ fontSize: '0.85rem', color: '#5b6577' }}>{p.features}</div>
                   </div>
                   <div style={{ textAlign: 'right', minWidth: '120px' }}>
-                    <div style={{ fontSize: '1.45rem', fontWeight: 900, color: '#fff' }}>{p.price}</div>
-                    <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>{p.cycle}</div>
+                    <div style={{ fontSize: '1.45rem', fontWeight: 900, color: '#1d2433' }}>{p.price}</div>
+                    <div style={{ fontSize: '0.78rem', color: '#5b6577' }}>{p.cycle}</div>
                   </div>
                   <div style={{
                     width: '24px',
                     height: '24px',
                     borderRadius: '50%',
-                    border: isSelected ? '2px solid #ef233c' : '2px solid #334155',
+                    border: isSelected ? '2px solid #ef233c' : '2px solid #d3c8b8',
                     background: isSelected ? '#ef233c' : 'transparent',
                     color: '#fff',
                     display: 'flex',

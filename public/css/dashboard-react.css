@@ -53,8 +53,9 @@
   padding: 3rem 1.5rem;
   color: var(--text-muted);
   background: var(--bg-card);
-  border: 1px solid var(--border-color);
+  border: 1px dashed var(--border-strong);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
 .empty-state h2 {
@@ -97,7 +98,7 @@
 .form-section h3 {
   margin: 0 0 0.8rem;
   padding-bottom: 0.4rem;
-  color: var(--emergency-red-light);
+  color: var(--emergency-red);
   font: 700 0.95rem var(--font-heading);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -111,7 +112,7 @@
 .form-group label {
   display: block;
   margin-bottom: 0.35rem;
-  color: #cbd5e1;
+  color: #3b4456;
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -121,14 +122,14 @@
   min-height: 42px;
   padding: 0.65rem 0.75rem;
   color: var(--text-main);
-  background: #0b1220;
+  background: #ffffff;
   border: 1px solid var(--emergency-dark-border);
   border-radius: var(--radius-sm);
   font: inherit;
 }
 
 .form-control:focus {
-  outline: 2px solid rgba(59, 130, 246, 0.6);
+  outline: 2px solid rgba(37, 99, 235, 0.55);
   outline-offset: 1px;
 }
 
@@ -140,7 +141,7 @@ textarea.form-control {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  color: #cbd5e1;
+  color: var(--text-main);
 }
 
 .checkbox-label input {
@@ -195,9 +196,9 @@ textarea.form-control {
   z-index: 300;
   max-width: min(28rem, calc(100vw - 2.5rem));
   padding: 0.85rem 1rem;
-  color: white;
-  background: #1e293b;
-  border: 1px solid #475569;
+  color: var(--text-main);
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
 }
@@ -240,6 +241,6 @@ body::before {
   inset: 0;
   z-index: -1;
   background: url('/img/escenas-emergencia.jpg') center / cover no-repeat;
-  opacity: 0.18;
+  opacity: 0.14;
   pointer-events: none;
 }

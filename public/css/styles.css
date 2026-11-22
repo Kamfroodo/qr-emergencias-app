@@ -1,6 +1,8 @@
 /* ==========================================================================
    QR EMERGENCIAS APP - DESIGN SYSTEM & ESTILOS GENERALES
-   Estilo visual premium, responsive, modo alto contraste para paramédicos y panel administrativo.
+   Tema claro "fieltro y papel": fondo crema cálido (como el fieltro de las
+   ilustraciones), tarjetas blancas con sombras suaves y el rojo de la marca
+   como único acento fuerte.
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap');
@@ -9,37 +11,39 @@
   /* Paleta Médica de Alta Visibilidad */
   --emergency-red: #d90429;
   --emergency-red-light: #ef233c;
-  --emergency-red-glow: rgba(217, 4, 41, 0.35);
+  --emergency-red-glow: rgba(217, 4, 41, 0.16);
   --emergency-dark: #0f172a;
   --emergency-dark-card: #1e293b;
-  --emergency-dark-border: #334155;
+  --emergency-dark-border: #d9d1c5;
   
   --blood-badge-bg: #800f2f;
   --blood-badge-text: #fff0f3;
   
-  --warning-amber: #f59e0b;
+  --warning-amber: #b45309;
   --warning-amber-bg: rgba(245, 158, 11, 0.12);
   --warning-amber-border: rgba(245, 158, 11, 0.35);
 
-  --success-emerald: #10b981;
+  --success-emerald: #047857;
   --success-emerald-bg: rgba(16, 185, 129, 0.12);
   --success-emerald-border: rgba(16, 185, 129, 0.3);
 
-  --accent-blue: #3b82f6;
+  --accent-blue: #2563eb;
   --accent-cyan: #06b6d4;
 
   /* Neutros */
-  --bg-dark: #0b0f19;
-  --bg-card: #131b2e;
-  --bg-card-hover: #1a243d;
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --border-color: #243049;
+  --bg-dark: #f6f1ea;          /* fondo de página: crema cálido */
+  --bg-card: #ffffff;
+  --bg-card-hover: #fbf8f4;
+  --bg-soft: #faf6f0;          /* superficies secundarias (pies de modal, cajas) */
+  --text-main: #1d2433;
+  --text-muted: #5b6577;
+  --border-color: #e6dfd5;
+  --border-strong: #d3c8b8;
   
   /* Sombras y Efectos */
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 1px 2px rgba(74, 52, 28, 0.06), 0 1px 3px rgba(74, 52, 28, 0.05);
+  --shadow-md: 0 4px 14px rgba(74, 52, 28, 0.08);
+  --shadow-lg: 0 14px 34px rgba(74, 52, 28, 0.13);
   --shadow-emergency: 0 0 25px var(--emergency-red-glow);
   --radius-sm: 8px;
   --radius-md: 14px;
@@ -82,7 +86,7 @@ body {
   border-radius: var(--radius-full);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3b4d6d;
+  background: var(--border-strong);
 }
 
 /* ==========================================================================
@@ -93,7 +97,7 @@ body {
   justify-content: space-between;
   align-items: center;
   padding: 1rem 2rem;
-  background: rgba(19, 27, 46, 0.85);
+  background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-color);
   position: sticky;
@@ -118,7 +122,7 @@ body {
   align-items: center;
   justify-content: center;
   font-size: 1.5rem;
-  box-shadow: 0 0 15px var(--emergency-red-glow);
+  box-shadow: 0 4px 12px rgba(217, 4, 41, 0.25);
 }
 
 .brand-title {
@@ -126,7 +130,7 @@ body {
   font-weight: 800;
   font-size: 1.25rem;
   letter-spacing: -0.02em;
-  background: linear-gradient(90deg, #ffffff, #cbd5e1);
+  background: linear-gradient(90deg, #1d2433, #4a5468);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -137,8 +141,8 @@ body {
   padding: 0.2rem 0.5rem;
   border-radius: var(--radius-full);
   background: var(--emergency-red-glow);
-  color: var(--emergency-red-light);
-  border: 1px solid var(--emergency-red);
+  color: var(--emergency-red);
+  border: 1px solid rgba(217, 4, 41, 0.35);
   text-transform: uppercase;
   margin-left: 0.5rem;
 }
@@ -171,36 +175,37 @@ body {
 .btn-primary {
   background: linear-gradient(135deg, var(--emergency-red), #b7094c);
   color: white;
-  box-shadow: 0 4px 14px var(--emergency-red-glow);
+  box-shadow: 0 4px 14px rgba(217, 4, 41, 0.28);
 }
 
 .btn-primary:hover {
   background: linear-gradient(135deg, #f01438, #c9184a);
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px var(--emergency-red-glow);
+  box-shadow: 0 6px 20px rgba(217, 4, 41, 0.34);
 }
 
 .btn-secondary {
-  background: #1e293b;
-  color: #e2e8f0;
-  border-color: #334155;
+  background: #ffffff;
+  color: var(--text-main);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-secondary:hover {
-  background: #2a374d;
-  color: white;
-  border-color: #475569;
+  background: var(--bg-soft);
+  color: var(--text-main);
+  border-color: #bfb2a0;
 }
 
 .btn-outline-danger {
   background: transparent;
-  color: var(--emergency-red-light);
-  border-color: rgba(239, 35, 60, 0.4);
+  color: var(--emergency-red);
+  border-color: rgba(217, 4, 41, 0.35);
 }
 
 .btn-outline-danger:hover {
-  background: rgba(239, 35, 60, 0.15);
-  border-color: var(--emergency-red-light);
+  background: rgba(217, 4, 41, 0.07);
+  border-color: var(--emergency-red);
 }
 
 .btn-success {
@@ -247,12 +252,14 @@ body {
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  transition: transform 0.2s, border-color 0.2s;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
 .stat-card:hover {
   transform: translateY(-2px);
-  border-color: #3b4d6d;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
 }
 
 .stat-icon {
@@ -265,7 +272,7 @@ body {
   font-size: 1.75rem;
 }
 
-.stat-icon.red { background: rgba(217, 4, 41, 0.15); color: var(--emergency-red-light); }
+.stat-icon.red { background: #fdecee; color: var(--emergency-red-light); }
 .stat-icon.green { background: rgba(16, 185, 129, 0.15); color: var(--success-emerald); }
 .stat-icon.blue { background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); }
 .stat-icon.amber { background: rgba(245, 158, 11, 0.15); color: var(--warning-amber); }
@@ -275,7 +282,7 @@ body {
   font-size: 1.85rem;
   font-weight: 800;
   line-height: 1.1;
-  color: #ffffff;
+  color: var(--text-main);
 }
 
 .stat-info .stat-label {
@@ -312,6 +319,7 @@ body {
   border-radius: var(--radius-md);
   color: var(--text-main);
   font-size: 0.95rem;
+  box-shadow: var(--shadow-sm);
   transition: all 0.2s;
 }
 
@@ -349,6 +357,7 @@ body {
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
 
 .profile-card::before {
@@ -364,7 +373,7 @@ body {
 
 .profile-card:hover {
   transform: translateY(-4px);
-  border-color: #3f5175;
+  border-color: var(--border-strong);
   box-shadow: var(--shadow-lg);
 }
 
@@ -380,7 +389,7 @@ body {
   height: 60px;
   border-radius: var(--radius-md);
   object-fit: cover;
-  background: #1e293b;
+  background: #f1ebe3;
   border: 2px solid var(--border-color);
   display: flex;
   align-items: center;
@@ -388,7 +397,7 @@ body {
   font-family: var(--font-heading);
   font-size: 1.4rem;
   font-weight: 700;
-  color: #94a3b8;
+  color: #7a6d5d;
   flex-shrink: 0;
 }
 
@@ -401,7 +410,7 @@ body {
   font-family: var(--font-heading);
   font-size: 1.15rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--text-main);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -421,13 +430,13 @@ body {
   padding: 0.25rem 0.65rem;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(255, 117, 143, 0.4);
-  box-shadow: 0 0 10px rgba(128, 15, 47, 0.6);
+  box-shadow: 0 3px 8px rgba(128, 15, 47, 0.25);
   flex-shrink: 0;
 }
 
 .card-body {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
   padding: 0.9rem 0;
   margin-bottom: 1.25rem;
   display: flex;
@@ -447,7 +456,7 @@ body {
 
 .card-item .val {
   font-weight: 600;
-  color: #e2e8f0;
+  color: var(--text-main);
 }
 
 .card-actions {
@@ -600,8 +609,8 @@ body {
 }
 
 .vital-pill.id-doc {
-  background: rgba(255, 255, 255, 0.08);
-  color: #e2e8f0;
+  background: #f1ebe3;
+  color: var(--text-main);
 }
 
 /* Acciones inmediatas de emergencia (Llamar / Audio / Compartir) */
@@ -787,8 +796,8 @@ body {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(8px);
+  background: rgba(29, 36, 51, 0.45);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -849,7 +858,7 @@ body {
 }
 
 .btn-close:hover {
-  color: white;
+  color: var(--text-main);
 }
 
 .modal-body {
@@ -862,7 +871,7 @@ body {
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
-  background: rgba(15, 23, 42, 0.5);
+  background: var(--bg-soft);
 }
 
 /* ==========================================================================
@@ -887,16 +896,16 @@ body {
   font-size: 0.85rem;
   font-weight: 600;
   margin-bottom: 0.35rem;
-  color: #cbd5e1;
+  color: #3b4456;
 }
 
 .form-control {
   width: 100%;
   padding: 0.65rem 0.85rem;
-  background: #0b0f19;
-  border: 1px solid var(--border-color);
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  color: white;
+  color: var(--text-main);
   font-size: 0.9rem;
   font-family: var(--font-body);
   transition: border-color 0.2s;
@@ -920,7 +929,7 @@ textarea.form-control {
   cursor: pointer;
   user-select: none;
   font-size: 0.9rem;
-  color: #e2e8f0;
+  color: var(--text-main);
 }
 
 .checkbox-label input[type="checkbox"] {
@@ -951,13 +960,13 @@ textarea.form-control {
 }
 
 .qr-url-box {
-  background: #0b0f19;
+  background: var(--bg-soft);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   padding: 0.6rem 0.85rem;
   font-family: monospace;
   font-size: 0.82rem;
-  color: #94a3b8;
+  color: var(--text-muted);
   word-break: break-all;
   margin-bottom: 1.25rem;
 }
@@ -974,9 +983,9 @@ textarea.form-control {
 }
 
 .toast {
-  background: #1e293b;
-  border: 1px solid #334155;
-  color: white;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
   padding: 0.85rem 1.25rem;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
