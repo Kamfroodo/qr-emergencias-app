@@ -35,15 +35,19 @@
       color: var(--text-primary);
     }
 
-    /* Fondo con gradientes animados */
+    /* Imagen de fondo: la escena se ve a la izquierda y el formulario va a la derecha */
+    body {
+      background: var(--bg-base) url('/img/login-bg.jpg') 30% center / cover no-repeat fixed;
+    }
+
+    /* Degradado que oscurece el lado derecho para que el formulario se lea bien */
     body::before {
       content: '';
       position: fixed;
       inset: 0;
-      background:
-        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(239, 35, 60, 0.08) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 50% at 80% 90%, rgba(59, 130, 246, 0.06) 0%, transparent 60%),
-        radial-gradient(ellipse 50% 40% at 50% 50%, rgba(15, 23, 42, 0.95) 0%, transparent 100%);
+      background: linear-gradient(90deg,
+        transparent 0%, transparent 52%,
+        rgba(6, 11, 20, 0.75) 64%, rgba(6, 11, 20, 0.95) 78%);
       pointer-events: none;
       z-index: 0;
     }
@@ -54,8 +58,36 @@
       min-height: 100vh;
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 2rem 1rem;
+      justify-content: flex-end;
+      padding: 2rem 6vw 2rem 1rem;
+    }
+
+    /* Pantallas medianas (laptops): se alinea la imagen a la derecha para que
+       el texto del cartel quede a la izquierda del formulario y no debajo */
+    @media (max-width: 1599px) {
+      body { background-position: right center; }
+    }
+
+    /* Pantallas angostas: la imagen queda como franja arriba y el formulario debajo */
+    @media (max-width: 900px) {
+      body {
+        background-position: center top;
+        background-size: auto 45vh;
+        background-attachment: scroll;
+      }
+
+      body::before {
+        position: absolute;
+        background: linear-gradient(180deg, transparent 0, transparent 30vh, var(--bg-base) 45vh);
+      }
+
+      .page-wrapper {
+        justify-content: center;
+        align-items: flex-start;
+        padding: 40vh 1rem 2rem;
+      }
+
+      .brand { display: none; }
     }
 
     .auth-container {
