@@ -17,6 +17,8 @@ let invitations = [];
 let medicalProfiles = [];
 let currentUser = null;
 let currentQrProfileId = null;
+// Cuentas cuya columna "Límite y vencimiento" está abierta para editar
+const editingLimits = new Set();
 
 function showMessage(message, type = 'error') {
   statusMessage.textContent = message;
@@ -143,18 +145,47 @@ function renderUsers() {
       }
     });
 
+    // Resumen compacto: fichas usadas y vencimiento. Los controles solo se
+    // muestran al presionar "Editar".
     const isExpired = user.accountExpiresAt && new Date(user.accountExpiresAt).getTime() <= Date.now();
     const expiresLabel = user.accountExpiresAt
       ? `${isExpired ? '⚠️ Vencida' : 'Vence'} ${new Date(user.accountExpiresAt).toLocaleDateString()}`
       : 'Sin vencimiento';
-    const usage = element('span', isExpired ? 'badge badge-suspended' : 'muted', `${profileCount} de ${user.maxProfiles ?? '∞'} fichas · ${expiresLabel}`);
+    const summary = element('div', 'limit-summary');
+    const summaryText = element('div', 'limit-summary-text');
+    summaryText.append(
+      element('span', 'limit-usage', user.maxProfiles == null
+        ? `${profileCount} fichas · sin límite`
+        : `${profileCount} de ${user.maxProfiles} ${user.maxProfiles === 1 ? 'ficha' : 'fichas'}`),
+      element('span', isExpired ? 'badge badge-suspended' : 'limit-expiry', expiresLabel),
+    );
+    const editLimits = element('button', 'button button-secondary', 'Editar');
+    editLimits.type = 'button';
+    editLimits.setAttribute('aria-label', `Editar límite y vencimiento de ${user.email}`);
+    editLimits.addEventListener('click', () => {
+      editingLimits.add(user.id);
+      renderUsers();
+    });
+    summary.append(summaryText, editLimits);
 
-    const saveLimits = element('button', 'button button-primary', 'Guardar límites');
+    const saveLimits = element('button', 'button button-primary', 'Guardar');
     saveLimits.type = 'button';
     saveLimits.addEventListener('click', () => saveUserLimits(user, maxProfilesInput.value, expiresInput.value));
+    const cancelLimits = element('button', 'button button-secondary', 'Cancelar');
+    cancelLimits.type = 'button';
+    cancelLimits.addEventListener('click', () => {
+      editingLimits.delete(user.id);
+      renderUsers();
+    });
+    const limitButtons = element('div', 'limit-buttons');
+    limitButtons.append(saveLimits, cancelLimits);
 
-    limitControls.append(planSelect, maxProfilesInput, expiresInput, usage, saveLimits);
-    limitsCell.append(limitControls);
+    if (editingLimits.has(user.id)) {
+      limitControls.append(planSelect, maxProfilesInput, expiresInput, limitButtons);
+      limitsCell.append(limitControls);
+    } else {
+      limitsCell.append(summary);
+    }
 
     const actionCell = element('td');
     const actions = element('div', 'row-actions');
@@ -232,7 +263,17 @@ function renderInvitations() {
     const nameCell = element('td', 'user-name', invitation.fullName);
     const emailCell = element('td', '', invitation.email);
     const planCell = element('td', '', INVITATION_PLAN_LABELS[invitation.plan] || 'Sin plan');
-    const expiresCell = element('td', '', new Date(invitation.expiresAt).toLocaleString());
+    // Fecha límite para usar el enlace. Si ya se aceptó, esa fecha ya no importa:
+    // se muestra cuándo se usó.
+    const expiresCell = element('td');
+    if (invitation.status === 'accepted') {
+      expiresCell.append(
+        element('span', '', 'Usada'),
+        element('span', 'muted', invitation.usedAt ? `el ${new Date(invitation.usedAt).toLocaleDateString()}` : ''),
+      );
+    } else {
+      expiresCell.textContent = new Date(invitation.expiresAt).toLocaleString();
+    }
     const statusCell = element('td');
     const [label, badge] = labels[invitation.status] || ['Desconocido', 'badge-suspended'];
     statusCell.append(element('span', `badge ${badge}`, label));
@@ -604,6 +645,7 @@ async function saveUserLimits(user, maxProfilesValue, accountExpiresAtValue) {
       }),
     });
     users = users.map(entry => entry.id === updated.id ? updated : entry);
+    editingLimits.delete(user.id);
     renderUsers();
     showMessage('Límite y vencimiento actualizados correctamente.', 'success');
   } catch (error) {

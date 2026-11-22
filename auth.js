@@ -147,6 +147,7 @@ function publicInvitation(invitation) {
     plan: invitation.plan_type ?? null,
     createdAt: invitation.created_at,
     expiresAt: invitation.expires_at,
+    usedAt: invitation.used_at ?? null,
     status,
   };
 }

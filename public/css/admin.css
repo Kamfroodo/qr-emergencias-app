@@ -59,6 +59,12 @@ td { font-size: .88rem; }
 .badge-pending { color: #815a05; background: #fff3d4; }
 .role-control { display: flex; align-items: center; gap: .4rem; }
 .role-control select { min-height: 34px; padding: .3rem; border: 1px solid #ccd5e2; border-radius: 6px; background: #fff; }
+.limit-summary { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-width: 210px; }
+.limit-summary-text { display: grid; gap: .2rem; }
+.limit-usage { font-weight: 600; }
+.limit-expiry { color: #748096; font-size: .78rem; }
+.limit-buttons { display: flex; gap: .4rem; }
+.limit-buttons .button { flex: 1; }
 .limit-controls { display: grid; min-width: 210px; gap: .4rem; }
 .limit-controls input, .limit-controls select { width: 100%; min-height: 34px; padding: .35rem .5rem; border: 1px solid #ccd5e2; border-radius: 6px; font: inherit; background: #fff; }
 .row-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
