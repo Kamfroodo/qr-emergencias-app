@@ -35,19 +35,47 @@
       color: var(--text-primary);
     }
 
-    /* Imagen de fondo: la escena se ve a la izquierda y el formulario va a la derecha */
+    /*
+     * Imagen de fondo (proporción ~1.94:1). Lo importante es la "zona clave":
+     * la consigna del cartel, la abuela y el paramédico, que va del 9% al 70%
+     * del ancho de la imagen. Medida en alto de imagen (h): empieza en 0.174h
+     * y mide 1.18h. Todo el encuadre se calcula para que esa zona se vea completa.
+     */
+
+    /* Pantallas anchas: escena a la izquierda y formulario a la derecha.
+       --h es el alto de la imagen: todo el alto de la pantalla si cabe, o menos
+       en laptops para que la zona clave termine antes del formulario. */
     body {
-      background: var(--bg-base) url('/img/login-bg.jpg') 30% center / cover no-repeat fixed;
+      --h: min(100vh, calc((94vw - 500px) / 1.18));
+      --t: calc((100vh - var(--h)) / 2); /* espacio libre arriba y abajo */
+      /* Dónde empieza a oscurecerse: antes del formulario y, en pantallas
+         ultra anchas, antes de que termine la imagen (su borde derecho
+         queda en 1.762h) para que no se vea un corte */
+      --x: min(calc(94vw - 480px), calc(var(--h) * 1.762 - 250px));
+      background-color: var(--bg-base);
+      background-image: url('/img/login-bg.jpg');
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      background-size: auto var(--h);
+      background-position: calc(var(--h) * -0.174) center;
     }
 
-    /* Degradado que oscurece el lado derecho para que el formulario se lea bien */
+    /* Oscurece el lado del formulario (tapa el resto de la imagen) y funde los
+       bordes superior e inferior cuando la imagen no ocupa todo el alto */
     body::before {
       content: '';
       position: fixed;
       inset: 0;
-      background: linear-gradient(90deg,
-        transparent 0%, transparent 52%,
-        rgba(6, 11, 20, 0.75) 64%, rgba(6, 11, 20, 0.95) 78%);
+      background:
+        linear-gradient(90deg,
+          transparent var(--x),
+          rgba(6, 11, 20, 0.88) calc(var(--x) + 100px),
+          var(--bg-base) calc(var(--x) + 250px)),
+        linear-gradient(180deg,
+          var(--bg-base) var(--t),
+          transparent calc(var(--t) * 2),
+          transparent calc(100vh - var(--t) * 2),
+          var(--bg-base) calc(100vh - var(--t)));
       pointer-events: none;
       z-index: 0;
     }
@@ -62,29 +90,30 @@
       padding: 2rem 6vw 2rem 1rem;
     }
 
-    /* Pantallas medianas (laptops): se alinea la imagen a la derecha para que
-       el texto del cartel quede a la izquierda del formulario y no debajo */
-    @media (max-width: 1599px) {
-      body { background-position: right center; }
-    }
-
-    /* Pantallas angostas: la imagen queda como franja arriba y el formulario debajo */
-    @media (max-width: 900px) {
+    /* Pantallas angostas (celular, tablet, ventanas chicas): la imagen queda
+       como franja arriba y el formulario debajo. --sh es el alto de la franja:
+       lo bastante alta para cubrir todo el ancho y lo bastante baja para que la
+       zona clave quepa completa; luego se centra esa zona en la pantalla. */
+    @media (max-width: 1199px) {
       body {
-        background-position: center top;
-        background-size: auto 45vh;
+        --sh: max(51.7vw, min(45vh, 84.7vw));
         background-attachment: scroll;
+        background-size: auto var(--sh);
+        background-position:
+          clamp(calc(100vw - var(--sh) * 1.936), calc(50vw - var(--sh) * 0.765), 0px) top;
       }
 
       body::before {
         position: absolute;
-        background: linear-gradient(180deg, transparent 0, transparent 30vh, var(--bg-base) 45vh);
+        background: linear-gradient(180deg,
+          transparent calc(var(--sh) * 0.72),
+          var(--bg-base) var(--sh));
       }
 
       .page-wrapper {
         justify-content: center;
         align-items: flex-start;
-        padding: 40vh 1rem 2rem;
+        padding: calc(var(--sh) * 0.9) 1rem 2rem;
       }
 
       .brand { display: none; }
