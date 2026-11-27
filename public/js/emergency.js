@@ -1,8 +1,15 @@
 // emergency.js - Lógica de emergency.html (en archivo aparte para que la CSP no permita scripts inline).
 
 (async function initEmergencyApp() {
+  const API_TIMEOUT_MS = 8000;
   const urlParams = new URLSearchParams(window.location.search);
-  const token = urlParams.get('token') || urlParams.get('id');
+  const pathToken = window.location.pathname.match(/^\/emergency\/([^/]+)$/);
+  const token = urlParams.get('token') || urlParams.get('id') || (pathToken && safeDecode(pathToken[1]));
+
+  // Guarda la página (no los datos) para poder reabrirla sin señal (ver /sw-emergency.js).
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw-emergency.js', { scope: '/emergency' }).catch(() => {});
+  }
 
   // Copia local para seguir viendo la ficha sin señal (ver js/emergency-cache.js).
   let storage = null;
@@ -24,7 +31,15 @@
   }
 
   try {
-    const response = await fetch('/api/v1/emergency/' + encodeURIComponent(token));
+    // Con señal débil la petición puede quedar colgada: pasado el límite se usa la copia local.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+    let response;
+    try {
+      response = await fetch('/api/v1/emergency/' + encodeURIComponent(token), { signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
 
     if (response.status === 403) {
       // Ficha pausada o cuenta vencida/suspendida: no debe quedar copia en este teléfono.
@@ -73,7 +88,8 @@
 
     loadingState.style.display = 'none';
     errorTitle.textContent = 'Error de Carga';
-    errorMessage.textContent = err instanceof TypeError
+    const noSignal = err instanceof TypeError || (err && err.name === 'AbortError');
+    errorMessage.textContent = noSignal
       ? 'Sin conexión a internet. Revisa la señal e inténtalo nuevamente.'
       : err.message;
     errorState.style.display = 'flex';
@@ -297,6 +313,10 @@
 
       window.speechSynthesis.speak(utterance);
     });
+  }
+
+  function safeDecode(value) {
+    try { return decodeURIComponent(value); } catch (e) { return null; }
   }
 
   function escapeHtml(str) {
