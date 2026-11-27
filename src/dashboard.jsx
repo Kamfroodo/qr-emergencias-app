@@ -397,7 +397,7 @@ function Dashboard() {
         >
           <span className="stat-icon red" aria-hidden="true">⭐</span>
           <span className="stat-info">
-            <span className="stat-value" style={{ fontSize: '1.15rem' }}>{planInfo.name}</span>
+            <span className="stat-value stat-value-text">{planInfo.name}</span>
             <span className="stat-label">{`Vigencia: ${planInfo.expires} · Ver planes`}</span>
           </span>
         </button>
@@ -502,15 +502,19 @@ function ProfileCard({ profile, onEdit, onDelete, onToggle, onRotate, onAccessLo
         <div className="card-item"><span className="label">Alertas médicas</span><span className="val">{profile.allergiesCount || 0} alergias · {profile.conditionsCount || 0} afecciones</span></div>
       </div>
       <div className="profile-actions">
-        <a className="btn btn-secondary btn-sm" href={emergencyUrl} target="_blank" rel="noreferrer">Ver ficha</a>
-        <button className="btn btn-secondary btn-sm" onClick={onToggle} title={active ? 'Pausar QR' : 'Activar QR'} aria-label={active ? 'Pausar código QR' : 'Activar código QR'}>{active ? 'Ⅱ' : '▶'}</button>
-        <button className="btn btn-secondary btn-sm" onClick={onAccessLog} title="Últimos escaneos del QR" aria-label={`Ver últimos escaneos del QR de ${profile.fullName}`}>🕒</button>
-        <button className="btn btn-secondary btn-sm" onClick={onRotate} title="Regenerar QR (invalida el actual)" aria-label={`Regenerar código QR de ${profile.fullName}`}>↻</button>
-        <button className="btn btn-secondary btn-sm" onClick={onEdit} aria-label={`Editar ${profile.fullName}`}>✎</button>
-        <button className="btn btn-outline-danger btn-sm" onClick={onDelete} aria-label={`Eliminar ${profile.fullName}`}>⌫</button>
+        <a className="btn btn-secondary btn-sm" href={emergencyUrl} target="_blank" rel="noreferrer" aria-label={`Ver ficha de ${profile.fullName} (se abre en otra pestaña)`}><ActionIcon>👁</ActionIcon>Ver ficha</a>
+        <button className="btn btn-secondary btn-sm" onClick={onToggle} aria-label={`${active ? 'Pausar' : 'Activar'} código QR de ${profile.fullName}`}><ActionIcon>{active ? 'Ⅱ' : '▶'}</ActionIcon>{active ? 'Pausar' : 'Activar'}</button>
+        <button className="btn btn-secondary btn-sm" onClick={onAccessLog} aria-label={`Escaneos del QR de ${profile.fullName}`}><ActionIcon>🕒</ActionIcon>Escaneos</button>
+        <button className="btn btn-secondary btn-sm" onClick={onRotate} title="Invalida el QR actual y crea uno nuevo" aria-label={`Regenerar código QR de ${profile.fullName}`}><ActionIcon>↻</ActionIcon>Regenerar</button>
+        <button className="btn btn-secondary btn-sm" onClick={onEdit} aria-label={`Editar ficha de ${profile.fullName}`}><ActionIcon>✎</ActionIcon>Editar</button>
+        <button className="btn btn-outline-danger btn-sm" onClick={onDelete} aria-label={`Eliminar ficha de ${profile.fullName}`}><ActionIcon>⌫</ActionIcon>Eliminar</button>
       </div>
     </article>
   );
+}
+
+function ActionIcon({ children }) {
+  return <span className="action-icon" aria-hidden="true">{children}</span>;
 }
 
 function ProfileForm({ title, form, photoFile, saving, onChange, onPhotoChange, onSubmit, onClose }) {
@@ -549,8 +553,8 @@ function ProfileForm({ title, form, photoFile, saving, onChange, onPhotoChange, 
                 {input('Edad (automática)', 'age', { type: 'number', min: 0, max: 130, readOnly: true })}
                 <div className="form-group form-full">
                   <label>Fotografía del paciente</label>
-                  {photoPreview && <img src={photoPreview} alt="Vista previa de la fotografía del paciente" style={{ width: 96, height: 96, borderRadius: '50%', objectFit: 'cover', marginBottom: '0.75rem' }} />}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  {photoPreview && <img src={photoPreview} alt="Vista previa de la fotografía del paciente" className="photo-preview" />}
+                  <div className="photo-buttons">
                     <button type="button" className="btn btn-secondary" onClick={() => cameraInput.current?.click()} disabled={saving}>Tomar fotografía</button>
                     <button type="button" className="btn btn-secondary" onClick={() => galleryInput.current?.click()} disabled={saving}>Elegir de galería</button>
                   </div>
@@ -626,33 +630,33 @@ function AccessLogModal({ profile, entries, error, onRotate, onClose }) {
   const dialogRef = useDialog(onClose);
   return (
     <div className="modal-overlay profile-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-      <section ref={dialogRef} tabIndex={-1} className="modal-content profile-modal" role="dialog" aria-modal="true" aria-labelledby="access-log-title" style={{ maxWidth: '560px' }}>
+      <section ref={dialogRef} tabIndex={-1} className="modal-content profile-modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="access-log-title">
         <header className="modal-header">
           <h2 className="modal-title" id="access-log-title">Últimos escaneos · {profile.fullName}</h2>
           <button className="btn-close" type="button" onClick={onClose} aria-label="Cerrar">×</button>
         </header>
-        <div className="modal-body" style={{ padding: '1.25rem' }}>
-          <p style={{ color: '#5b6577', fontSize: '0.85rem', marginBottom: '1rem' }}>
+        <div className="modal-body modal-body-compact">
+          <p className="modal-intro">
             Cada vez que alguien escanea el QR queda registrado aquí durante 180 días. Si ves escaneos que no esperabas, regenera el QR para invalidar el actual.
           </p>
           {entries === null && <p role="status">Cargando…</p>}
-          {error && <p role="alert" style={{ color: '#d90429' }}>{error}</p>}
+          {error && <p role="alert" className="modal-error">{error}</p>}
           {entries && !error && entries.length === 0 && <p>Todavía no hay escaneos registrados.</p>}
           {entries && entries.length > 0 && (
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '0.5rem' }}>
+            <ul className="access-log-list">
               {entries.map((entry, index) => {
                 const [title, detail] = ACCESS_EVENT_LABELS[entry.event]?.[entry.outcome] || [entry.event, entry.outcome];
                 return (
-                  <li key={`${entry.createdAt}-${index}`} style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', padding: '0.6rem 0.8rem', borderRadius: '10px', background: '#faf6f0', border: '1px solid #e6dfd5' }}>
-                    <span><strong>{title}</strong><br /><span style={{ color: '#5b6577', fontSize: '0.8rem' }}>{detail}</span></span>
-                    <time dateTime={entry.createdAt} style={{ color: '#5b6577', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>{new Date(entry.createdAt).toLocaleString()}</time>
+                  <li key={`${entry.createdAt}-${index}`} className="access-log-item">
+                    <span><strong>{title}</strong><br /><span className="access-log-detail">{detail}</span></span>
+                    <time dateTime={entry.createdAt} className="access-log-time">{new Date(entry.createdAt).toLocaleString()}</time>
                   </li>
                 );
               })}
             </ul>
           )}
         </div>
-        <footer className="modal-footer" style={{ justifyContent: 'space-between' }}>
+        <footer className="modal-footer modal-footer-split">
           <button type="button" className="btn btn-outline-danger" onClick={onRotate}>↻ Regenerar QR</button>
           <button type="button" className="btn btn-primary" onClick={onClose}>Cerrar</button>
         </footer>
@@ -662,110 +666,50 @@ function AccessLogModal({ profile, entries, error, onRotate, onClose }) {
 }
 
 // Catálogo informativo: los planes son pagados y los asigna el administrador.
+const PLANS = [
+  { id: 'individual', tag: 'POR UN AÑO', name: 'Individual', features: '1 ficha · 1 QR · 1 contacto · Soporte', price: '$5.000', cycle: 'por año' },
+  { id: 'familiar', tag: 'PLAN', name: 'Familiar', features: '5 fichas · 5 QR personalizados · 5 contactos', price: '$19.990', cycle: 'por año', badge: 'Recomendado' },
+  { id: 'institucion', tag: 'PLAN', name: 'Institución', features: '100 fichas · 100 QR personalizados · 100 contactos', price: '$180.990', cycle: 'por 6 meses', badge: 'Precio conversable' },
+];
+
 function PlanModal({ currentPlanName, onClose }) {
   const dialogRef = useDialog(onClose);
-  const plans = [
-    {
-      id: 'individual',
-      tag: 'POR UN AÑO',
-      name: 'Individual',
-      features: '1 ficha · 1 QR · 1 contacto · Soporte',
-      price: '$5.000',
-      cycle: 'por año',
-    },
-    {
-      id: 'familiar',
-      tag: 'PLAN',
-      name: 'Familiar',
-      features: '5 fichas · 5 QR personalizados · 5 contactos',
-      price: '$19.990',
-      cycle: 'por año',
-      badge: 'Recomendado',
-    },
-    {
-      id: 'institucion',
-      tag: 'PLAN',
-      name: 'Institución',
-      features: '100 fichas · 100 QR personalizados · 100 contactos',
-      price: '$180.990',
-      cycle: 'por 6 meses',
-      badge: 'Precio conversable',
-    },
-  ];
-
   return (
     <div className="modal-overlay profile-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-      <section ref={dialogRef} tabIndex={-1} className="modal-content profile-modal" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title" style={{ maxWidth: '640px' }}>
+      <section ref={dialogRef} tabIndex={-1} className="modal-content profile-modal modal-md" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
         <header className="modal-header">
           <div>
-            <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#d90429', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-              DASHLAB · QR EMERGENCIAS
-            </div>
-            <h2 className="modal-title" id="plan-modal-title" style={{ fontSize: '1.4rem', fontWeight: 900 }}>
-              Tu plan: {currentPlanName}
-            </h2>
+            <div className="plan-modal-eyebrow">DASHLAB · QR EMERGENCIAS</div>
+            <h2 className="modal-title plan-modal-title" id="plan-modal-title">Tu plan: {currentPlanName}</h2>
           </div>
           <button className="btn-close" type="button" onClick={onClose} aria-label="Cerrar">×</button>
         </header>
-        <div className="modal-body" style={{ padding: '1.25rem' }}>
-          <p style={{ color: '#5b6577', fontSize: '0.88rem', marginBottom: '1.25rem' }}>
+        <div className="modal-body modal-body-compact">
+          <p className="modal-intro">
             Para contratar, renovar o cambiar de plan, contacta al administrador. Estos son los planes disponibles:
           </p>
-          <div style={{ display: 'grid', gap: '0.85rem' }}>
-            {plans.map(p => {
-              const isSelected = currentPlanName === `Plan ${p.name}`;
+          <ul className="plan-list">
+            {PLANS.map(plan => {
+              const isSelected = currentPlanName === `Plan ${plan.name}`;
               return (
-                <div
-                  key={p.id}
-                  style={{
-                    padding: '1.1rem 1.25rem',
-                    borderRadius: '14px',
-                    border: isSelected ? '2px solid #ef233c' : '1px solid #e6dfd5',
-                    background: isSelected ? 'linear-gradient(135deg, rgba(239, 35, 60, 0.08) 0%, #ffffff 100%)' : '#ffffff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    transition: 'all 0.2s ease',
-                    boxShadow: isSelected ? '0 6px 18px rgba(217, 4, 41, 0.15)' : '0 1px 3px rgba(74, 52, 28, 0.06)',
-                  }}
-                >
-                  <div style={{ flex: 1, paddingRight: '1rem' }}>
-                    <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#5b6577', letterSpacing: '0.08em', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                      {p.tag}
-                      {p.badge && (
-                        <span style={{ fontSize: '0.65rem', padding: '0.15rem 0.45rem', background: '#fdecee', border: '1px solid rgba(217,4,41,0.35)', color: '#d90429', borderRadius: '999px' }}>
-                          {p.badge}
-                        </span>
-                      )}
+                <li key={plan.id} className={`plan-option${isSelected ? ' is-current' : ''}`} aria-current={isSelected ? 'true' : undefined}>
+                  <div className="plan-option-info">
+                    <div className="plan-option-tag">
+                      {plan.tag}
+                      {plan.badge && <span className="plan-option-badge">{plan.badge}</span>}
                     </div>
-                    <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#1d2433', margin: '0.2rem 0' }}>{p.name}</div>
-                    <div style={{ fontSize: '0.85rem', color: '#5b6577' }}>{p.features}</div>
+                    <div className="plan-option-name">{plan.name}</div>
+                    <div className="plan-option-features">{plan.features}</div>
                   </div>
-                  <div style={{ textAlign: 'right', minWidth: '120px' }}>
-                    <div style={{ fontSize: '1.45rem', fontWeight: 900, color: '#1d2433' }}>{p.price}</div>
-                    <div style={{ fontSize: '0.78rem', color: '#5b6577' }}>{p.cycle}</div>
+                  <div className="plan-option-price">
+                    <div className="plan-option-amount">{plan.price}</div>
+                    <div className="plan-option-cycle">{plan.cycle}</div>
                   </div>
-                  <div style={{
-                    width: '24px',
-                    height: '24px',
-                    borderRadius: '50%',
-                    border: isSelected ? '2px solid #ef233c' : '2px solid #d3c8b8',
-                    background: isSelected ? '#ef233c' : 'transparent',
-                    color: '#fff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginLeft: '0.75rem',
-                    fontSize: '0.8rem',
-                    fontWeight: 800,
-                    flexShrink: 0,
-                  }}>
-                    {isSelected ? '✓' : ''}
-                  </div>
-                </div>
+                  <div className="plan-option-check" aria-hidden="true">{isSelected ? '✓' : ''}</div>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </div>
         <footer className="modal-footer">
           <button type="button" className="btn btn-primary" onClick={onClose}>Entendido</button>

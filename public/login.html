@@ -274,7 +274,9 @@
       transition: color 0.2s;
     }
 
-    .toggle-password:hover { color: var(--text-subtle); }
+    @media (hover: hover) {
+      .toggle-password:hover { color: var(--text-subtle); }
+    }
 
     /* Barra de fortaleza de contraseña */
     .password-strength {
@@ -314,10 +316,12 @@
       gap: 0.5rem;
     }
 
-    .btn-auth:hover {
-      background: linear-gradient(135deg, #ff2c45, var(--red-primary));
-      box-shadow: 0 6px 25px rgba(239,35,60,0.4);
-      transform: translateY(-1px);
+    @media (hover: hover) {
+      .btn-auth:hover {
+        background: linear-gradient(135deg, #ff2c45, var(--red-primary));
+        box-shadow: 0 6px 25px rgba(239,35,60,0.4);
+        transform: translateY(-1px);
+      }
     }
 
     .btn-auth:active { transform: translateY(0); }

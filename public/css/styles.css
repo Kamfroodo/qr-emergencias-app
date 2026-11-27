@@ -179,10 +179,12 @@ body {
   box-shadow: 0 4px 14px rgba(217, 4, 41, 0.28);
 }
 
-.btn-primary:hover {
-  background: linear-gradient(135deg, #f01438, #c9184a);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(217, 4, 41, 0.34);
+@media (hover: hover) {
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #f01438, #c9184a);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(217, 4, 41, 0.34);
+  }
 }
 
 .btn-secondary {
@@ -192,10 +194,12 @@ body {
   box-shadow: var(--shadow-sm);
 }
 
-.btn-secondary:hover {
-  background: var(--bg-soft);
-  color: var(--text-main);
-  border-color: #bfb2a0;
+@media (hover: hover) {
+  .btn-secondary:hover {
+    background: var(--bg-soft);
+    color: var(--text-main);
+    border-color: #bfb2a0;
+  }
 }
 
 .btn-outline-danger {
@@ -204,9 +208,11 @@ body {
   border-color: rgba(217, 4, 41, 0.35);
 }
 
-.btn-outline-danger:hover {
-  background: rgba(217, 4, 41, 0.07);
-  border-color: var(--emergency-red);
+@media (hover: hover) {
+  .btn-outline-danger:hover {
+    background: rgba(217, 4, 41, 0.07);
+    border-color: var(--emergency-red);
+  }
 }
 
 .btn-success {
@@ -214,9 +220,11 @@ body {
   color: white;
 }
 
-.btn-success:hover {
-  filter: brightness(1.1);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .btn-success:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+  }
 }
 
 .btn-sm {
@@ -257,10 +265,12 @@ body {
   transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
-.stat-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-md);
+@media (hover: hover) {
+  .stat-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+  }
 }
 
 .stat-icon {
@@ -372,10 +382,12 @@ body {
   opacity: 0.85;
 }
 
-.profile-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-lg);
+@media (hover: hover) {
+  .profile-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-lg);
+  }
 }
 
 .card-header {
@@ -655,8 +667,10 @@ body {
   transition: all 0.2s;
 }
 
-.btn-emergency-speak:hover {
-  background: #27354f;
+@media (hover: hover) {
+  .btn-emergency-speak:hover {
+    background: #27354f;
+  }
 }
 
 /* Secciones de Alertas Médicas */
@@ -858,8 +872,10 @@ body {
   line-height: 1;
 }
 
-.btn-close:hover {
-  color: var(--text-main);
+@media (hover: hover) {
+  .btn-close:hover {
+    color: var(--text-main);
+  }
 }
 
 .modal-body {
@@ -1140,10 +1156,6 @@ textarea.form-control {
     width: 44px;
     height: 44px;
     font-size: 1.45rem;
-  }
-
-  .profile-actions .btn {
-    flex: 1 1 42%;
   }
 }
 

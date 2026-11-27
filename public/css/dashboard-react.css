@@ -35,16 +35,25 @@
   border: 1px solid var(--warning-amber-border);
 }
 
+/* Acciones de cada ficha: ícono + texto visible, en 2 filas de 3. */
 .profile-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.45rem;
   padding: 1rem;
   border-top: 1px solid var(--border-color);
 }
 
 .profile-actions .btn {
-  flex: 1 1 auto;
+  gap: 0.35rem;
+  padding: 0.45rem 0.4rem;
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+.action-icon {
+  font-size: 0.95em;
+  line-height: 1;
 }
 
 .empty-state {
@@ -222,10 +231,6 @@ textarea.form-control {
     text-align: right;
   }
 
-  .profile-actions .btn {
-    flex: 1 1 28%;
-  }
-
   .profile-modal {
     max-height: calc(100vh - 1rem);
     max-height: calc(100dvh - 1rem);
@@ -269,4 +274,187 @@ body::before {
    anuncie su título; no necesita un contorno visible. */
 .modal-content:focus {
   outline: none;
+}
+
+/* ==========================================================================
+   Estilos de los modales y del formulario (antes escritos en el JSX)
+   ========================================================================== */
+.stat-value-text {
+  font-size: 1.15rem;
+}
+
+.photo-preview {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 0.75rem;
+}
+
+.photo-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.profile-modal.modal-sm { max-width: 560px; }
+.profile-modal.modal-md { max-width: 640px; }
+
+.modal-body.modal-body-compact {
+  padding: 1.25rem;
+}
+
+.modal-intro {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  margin-bottom: 1.1rem;
+}
+
+.modal-error {
+  color: var(--emergency-red);
+}
+
+.modal-footer.modal-footer-split {
+  justify-content: space-between;
+}
+
+/* Registro de escaneos */
+.access-log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.access-log-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-color);
+}
+
+.access-log-detail,
+.access-log-time {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.access-log-time {
+  white-space: nowrap;
+}
+
+/* Catálogo de planes */
+.plan-modal-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--emergency-red);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.plan-modal-title {
+  font-size: 1.4rem;
+  font-weight: 900;
+}
+
+.plan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.plan-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.25rem;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  box-shadow: 0 1px 3px rgba(74, 52, 28, 0.06);
+}
+
+.plan-option.is-current {
+  border: 2px solid var(--emergency-red-light);
+  background: linear-gradient(135deg, rgba(239, 35, 60, 0.08) 0%, var(--bg-card) 100%);
+  box-shadow: 0 6px 18px rgba(217, 4, 41, 0.15);
+}
+
+.plan-option-info {
+  flex: 1;
+  padding-right: 1rem;
+}
+
+.plan-option-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.plan-option-badge {
+  font-size: 0.65rem;
+  padding: 0.15rem 0.45rem;
+  background: #fdecee;
+  border: 1px solid rgba(217, 4, 41, 0.35);
+  color: var(--emergency-red);
+  border-radius: 999px;
+}
+
+.plan-option-name {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0.2rem 0;
+}
+
+.plan-option-features {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.plan-option-price {
+  text-align: right;
+  min-width: 120px;
+}
+
+.plan-option-amount {
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: var(--text-main);
+}
+
+.plan-option-cycle {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.plan-option-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-left: 0.75rem;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.plan-option.is-current .plan-option-check {
+  border-color: var(--emergency-red-light);
+  background: var(--emergency-red-light);
 }
