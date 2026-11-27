@@ -246,3 +246,27 @@ body::before {
   opacity: 0.14;
   pointer-events: none;
 }
+
+/* Tarjeta del plan: es un botón (se puede enfocar y activar con teclado). */
+.stat-card-button {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.stat-card-button .stat-info,
+.stat-card-button .stat-value,
+.stat-card-button .stat-label {
+  display: block;
+}
+.stat-card-button:focus-visible {
+  outline: 3px solid var(--emergency-red);
+  outline-offset: 2px;
+}
+
+/* El diálogo recibe el foco al abrirse para que el lector de pantalla
+   anuncie su título; no necesita un contorno visible. */
+.modal-content:focus {
+  outline: none;
+}

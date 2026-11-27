@@ -50,6 +50,60 @@ function calculateAge(birthDate) {
   ));
 }
 
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+// Comportamiento accesible de un modal: al abrirse lleva el foco al diálogo,
+// Tab y Shift+Tab quedan dentro de él, Escape lo cierra y, al cerrarse,
+// el foco vuelve al botón que lo abrió.
+function useDialog(onClose) {
+  const dialogRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return undefined;
+    const opener = document.activeElement;
+    const focusables = () => [...dialog.querySelectorAll(FOCUSABLE)]
+      .filter(element => element.offsetParent !== null);
+
+    dialog.focus();
+
+    const onKeyDown = event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusables();
+      if (items.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === dialog || !dialog.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    };
+  }, []);
+
+  return dialogRef;
+}
+
 function Dashboard() {
   const [profiles, setProfiles] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -126,15 +180,6 @@ function Dashboard() {
     const timeout = window.setTimeout(() => setToast(null), 3500);
     return () => window.clearTimeout(timeout);
   }, [toast]);
-
-  useEffect(() => {
-    if (!editing) return undefined;
-    const onKeyDown = event => {
-      if (event.key === 'Escape') setEditing(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [editing]);
 
   const filteredProfiles = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
@@ -343,13 +388,19 @@ function Dashboard() {
           value={`${profiles.length} / ${currentUser?.maxProfiles ?? '∞'}`}
           label={`Fichas (${planInfo.limitText})`}
         />
-        <article className="stat-card" style={{ cursor: 'pointer' }} onClick={() => setShowPlanModal(true)} title="Ver los planes disponibles">
-          <div className="stat-icon red">⭐</div>
-          <div className="stat-info">
-            <div className="stat-value" style={{ fontSize: '1.15rem' }}>{planInfo.name}</div>
-            <div className="stat-label">{`Vigencia: ${planInfo.expires}`}</div>
-          </div>
-        </article>
+        <button
+          type="button"
+          className="stat-card stat-card-button"
+          onClick={() => setShowPlanModal(true)}
+          aria-haspopup="dialog"
+          title="Ver los planes disponibles"
+        >
+          <span className="stat-icon red" aria-hidden="true">⭐</span>
+          <span className="stat-info">
+            <span className="stat-value" style={{ fontSize: '1.15rem' }}>{planInfo.name}</span>
+            <span className="stat-label">{`Vigencia: ${planInfo.expires} · Ver planes`}</span>
+          </span>
+        </button>
         <Stat icon="🫀" value={stats.donors} label="Donantes de órganos" />
         <Stat icon="⚠️" value={stats.allergies} label="Alertas de alergias" />
       </section>
@@ -463,6 +514,7 @@ function ProfileCard({ profile, onEdit, onDelete, onToggle, onRotate, onAccessLo
 }
 
 function ProfileForm({ title, form, photoFile, saving, onChange, onPhotoChange, onSubmit, onClose }) {
+  const dialogRef = useDialog(onClose);
   const cameraInput = useRef(null);
   const galleryInput = useRef(null);
   const [photoPreview, setPhotoPreview] = useState(form.photoUrl || '');
@@ -484,7 +536,7 @@ function ProfileForm({ title, form, photoFile, saving, onChange, onPhotoChange, 
   );
   return (
     <div className="modal-overlay profile-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className="modal-content profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-form-title">
+      <section ref={dialogRef} tabIndex={-1} className="modal-content profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-form-title">
         <header className="modal-header"><h2 className="modal-title" id="profile-form-title">{title}</h2><button className="btn-close" type="button" onClick={onClose} aria-label="Cerrar">×</button></header>
         <form onSubmit={onSubmit}>
           <div className="modal-body">
@@ -571,9 +623,10 @@ const ACCESS_EVENT_LABELS = {
 
 // Últimos escaneos de una ficha: sin datos de quien escaneó.
 function AccessLogModal({ profile, entries, error, onRotate, onClose }) {
+  const dialogRef = useDialog(onClose);
   return (
     <div className="modal-overlay profile-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className="modal-content profile-modal" role="dialog" aria-modal="true" aria-labelledby="access-log-title" style={{ maxWidth: '560px' }}>
+      <section ref={dialogRef} tabIndex={-1} className="modal-content profile-modal" role="dialog" aria-modal="true" aria-labelledby="access-log-title" style={{ maxWidth: '560px' }}>
         <header className="modal-header">
           <h2 className="modal-title" id="access-log-title">Últimos escaneos · {profile.fullName}</h2>
           <button className="btn-close" type="button" onClick={onClose} aria-label="Cerrar">×</button>
@@ -610,6 +663,7 @@ function AccessLogModal({ profile, entries, error, onRotate, onClose }) {
 
 // Catálogo informativo: los planes son pagados y los asigna el administrador.
 function PlanModal({ currentPlanName, onClose }) {
+  const dialogRef = useDialog(onClose);
   const plans = [
     {
       id: 'individual',
@@ -641,13 +695,13 @@ function PlanModal({ currentPlanName, onClose }) {
 
   return (
     <div className="modal-overlay profile-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className="modal-content profile-modal" role="dialog" aria-modal="true" style={{ maxWidth: '640px' }}>
+      <section ref={dialogRef} tabIndex={-1} className="modal-content profile-modal" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title" style={{ maxWidth: '640px' }}>
         <header className="modal-header">
           <div>
             <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#d90429', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
               DASHLAB · QR EMERGENCIAS
             </div>
-            <h2 className="modal-title" style={{ fontSize: '1.4rem', fontWeight: 900 }}>
+            <h2 className="modal-title" id="plan-modal-title" style={{ fontSize: '1.4rem', fontWeight: 900 }}>
               Tu plan: {currentPlanName}
             </h2>
           </div>
