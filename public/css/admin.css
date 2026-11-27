@@ -97,3 +97,9 @@ td { font-size: .88rem; }
   .invitation-link { grid-template-columns: 1fr; }
   .profile-details { margin-inline: .75rem; padding: .8rem; }
 }
+
+/* En pantallas táctiles, iOS hace zoom al enfocar un campo con letra menor a
+   16px. Se fuerza 16px solo ahí para no alterar el diseño de escritorio. */
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px !important; }
+}

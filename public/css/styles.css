@@ -68,6 +68,7 @@ body {
   color: var(--text-main);
   line-height: 1.6;
   min-height: 100vh;
+  min-height: 100dvh;
   min-width: 320px;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -1144,4 +1145,10 @@ textarea.form-control {
   .profile-actions .btn {
     flex: 1 1 42%;
   }
+}
+
+/* En pantallas táctiles, iOS hace zoom al enfocar un campo con letra menor a
+   16px. Se fuerza 16px solo ahí para no alterar el diseño de escritorio. */
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px !important; }
 }

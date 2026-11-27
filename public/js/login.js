@@ -61,10 +61,20 @@ document.querySelectorAll('[data-password-toggle]').forEach(button => {
 // ==========================================
 // UI: Alertas
 // ==========================================
+// Construye "<span>icono</span><span>mensaje</span>" como texto plano: el
+// mensaje puede traer datos del usuario (p. ej. su nombre) y nunca debe
+// interpretarse como HTML.
+function fillMessage(el, icon, msg) {
+  const iconSpan = document.createElement('span');
+  iconSpan.textContent = icon;
+  const msgSpan = document.createElement('span');
+  msgSpan.textContent = msg;
+  el.replaceChildren(iconSpan, msgSpan);
+}
+
 function showAlert(msg, type = 'error') {
   const el = document.getElementById('authAlert');
-  const icon = type === 'success' ? '✅' : '⚠️';
-  el.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+  fillMessage(el, type === 'success' ? '✅' : '⚠️', msg);
   el.className = `auth-alert show ${type}`;
 }
 
@@ -78,9 +88,8 @@ function hideAlert() {
 function showToast(msg, type = 'success') {
   const container = document.getElementById('toastContainer');
   const toast = document.createElement('div');
-  const icon = type === 'success' ? '✅' : '❌';
   toast.className = `toast ${type}`;
-  toast.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+  fillMessage(toast, type === 'success' ? '✅' : '❌', msg);
   container.appendChild(toast);
   setTimeout(() => toast.remove(), 3500);
 }

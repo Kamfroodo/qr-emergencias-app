@@ -88,6 +88,7 @@
 .profile-modal {
   width: min(900px, 100%);
   max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
   overflow: auto;
 }
 
@@ -227,6 +228,7 @@ textarea.form-control {
 
   .profile-modal {
     max-height: calc(100vh - 1rem);
+    max-height: calc(100dvh - 1rem);
   }
 }
 
