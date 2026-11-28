@@ -248,6 +248,7 @@ body::before {
   inset: 0;
   z-index: -1;
   background: url('/img/escenas-emergencia.jpg') center / cover no-repeat;
+  background-image: image-set(url('/img/escenas-emergencia.avif') type('image/avif'), url('/img/escenas-emergencia.webp') type('image/webp'), url('/img/escenas-emergencia.jpg') type('image/jpeg'));
   opacity: 0.14;
   pointer-events: none;
 }
