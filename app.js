@@ -74,6 +74,17 @@ app.use(
   })
 );
 
+// Buscadores: nada se indexa salvo la entrada pública (login). Las fichas QR
+// llevan el token en la URL; si alguien publica un enlace, no debe aparecer en
+// Google. Va como cabecera para cubrir también la API, los scripts y los 404.
+const INDEXABLE_PATHS = new Set(['/', '/login.html', '/robots.txt']);
+app.use((req, res, next) => {
+  if (!INDEXABLE_PATHS.has(req.path)) {
+    res.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  }
+  next();
+});
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
