@@ -52,6 +52,9 @@ function togglePwd(fieldId, btn) {
   const isHidden = field.type === 'password';
   field.type = isHidden ? 'text' : 'password';
   btn.textContent = isHidden ? '🙈' : '👁️';
+  // El lector de pantalla anuncia el estado real, no el emoji.
+  btn.setAttribute('aria-label', isHidden ? 'Ocultar contraseña' : 'Mostrar contraseña');
+  btn.setAttribute('aria-pressed', String(isHidden));
 }
 
 document.querySelectorAll('[data-password-toggle]').forEach(button => {
@@ -67,6 +70,7 @@ document.querySelectorAll('[data-password-toggle]').forEach(button => {
 function fillMessage(el, icon, msg) {
   const iconSpan = document.createElement('span');
   iconSpan.textContent = icon;
+  iconSpan.setAttribute('aria-hidden', 'true'); // el icono es decorativo; se lee solo el mensaje
   const msgSpan = document.createElement('span');
   msgSpan.textContent = msg;
   el.replaceChildren(iconSpan, msgSpan);
@@ -101,6 +105,7 @@ function setLoading(btnId, isLoading) {
   const btn = document.getElementById(btnId);
   btn.disabled = isLoading;
   btn.classList.toggle('loading', isLoading);
+  btn.setAttribute('aria-busy', String(isLoading));
 }
 
 // ==========================================
