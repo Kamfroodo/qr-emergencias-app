@@ -53,6 +53,14 @@ const invitationLimiter = rateLimit({
   handler: limitHandler('Demasiadas solicitudes de invitación. Espera unos minutos e inténtalo de nuevo.'),
 });
 
+// Consulta y uso de enlaces para restablecer la contraseña.
+const passwordResetLimiter = rateLimit({
+  ...common,
+  windowMs: FIFTEEN_MINUTES,
+  limit: 20,
+  handler: limitHandler('Demasiados intentos con enlaces de restablecimiento. Espera unos minutos e inténtalo de nuevo.'),
+});
+
 // Ficha pública de emergencia: límite holgado para no bloquear nunca a un
 // paramédico (aunque comparta red con otros), pero que frene barridos masivos.
 const emergencyLimiter = rateLimit({
@@ -66,5 +74,6 @@ module.exports = {
   loginPerAccountLimiter,
   loginPerIpLimiter,
   invitationLimiter,
+  passwordResetLimiter,
   emergencyLimiter,
 };

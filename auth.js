@@ -13,6 +13,7 @@ const {
   loginPerAccountLimiter,
   loginPerIpLimiter,
   invitationLimiter,
+  passwordResetLimiter,
 } = require('./rateLimits');
 const { recordAccess } = require('./accessLog');
 
@@ -357,6 +358,106 @@ async function deleteInvitation(id) {
   return true;
 }
 
+// ==========================================
+// ENLACES DE RESTABLECIMIENTO DE CONTRASEÑA
+// ==========================================
+// Igual que las invitaciones: el administrador genera el enlace y lo envía al
+// usuario por su cuenta. Solo se guarda el hash del token, vence en 24 h, sirve
+// una vez y generar uno nuevo anula el anterior.
+const localPasswordResets = [];
+const PASSWORD_RESET_LIFETIME_MS = 24 * 60 * 60 * 1000;
+const RESET_LINK_INVALID = 'El enlace para restablecer la contraseña expiró, ya se usó o fue reemplazado.';
+
+class PasswordResetError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
+}
+
+// Marca de tiempo del último cambio de contraseña; va dentro del token de
+// sesión para que un cambio cierre todas las sesiones anteriores.
+function passwordChangedMarker(user) {
+  return user?.password_changed_at ? new Date(user.password_changed_at).getTime() : 0;
+}
+
+async function createPasswordReset({ userId, tokenHash, createdBy }) {
+  const expiresAt = new Date(Date.now() + PASSWORD_RESET_LIFETIME_MS).toISOString();
+  if (supabase) {
+    const { error } = await supabase.rpc('admin_create_password_reset', {
+      target_user_id: userId,
+      target_token_hash: tokenHash,
+      target_created_by: createdBy,
+      target_expires_at: expiresAt,
+    });
+    if (error) {
+      if (error.message?.includes('account not found')) throw new PasswordResetError('Usuario no encontrado.', 404);
+      throw new Error('No se pudo crear el enlace. Verifica que aplicaste supabase_password_resets.sql.');
+    }
+    return { expiresAt };
+  }
+  if (!localUsers.some(user => user.id === userId)) throw new PasswordResetError('Usuario no encontrado.', 404);
+  const now = new Date().toISOString();
+  for (const reset of localPasswordResets) {
+    if (reset.user_id === userId && !reset.used_at && !reset.revoked_at) reset.revoked_at = now;
+  }
+  localPasswordResets.push({
+    id: uuidv4(), user_id: userId, token_hash: tokenHash, created_by: createdBy,
+    created_at: now, expires_at: expiresAt, used_at: null, revoked_at: null,
+  });
+  return { expiresAt };
+}
+
+async function findValidPasswordReset(tokenHash) {
+  let reset;
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('password_resets')
+      .select('user_id, expires_at')
+      .eq('token_hash', tokenHash)
+      .is('used_at', null)
+      .is('revoked_at', null)
+      .gt('expires_at', new Date().toISOString())
+      .maybeSingle();
+    if (error) throw databaseUnavailable('validar el enlace', error);
+    reset = data;
+  } else {
+    reset = localPasswordResets.find(item =>
+      item.token_hash === tokenHash && !item.used_at && !item.revoked_at &&
+      new Date(item.expires_at).getTime() > Date.now());
+  }
+  if (!reset) return null;
+  const user = await findUserById(reset.user_id);
+  return user ? { user, expiresAt: reset.expires_at } : null;
+}
+
+async function completePasswordReset(tokenHash, passwordHash) {
+  if (supabase) {
+    const { data, error } = await supabase.rpc('complete_password_reset', {
+      target_token_hash: tokenHash,
+      target_password_hash: passwordHash,
+    });
+    if (error) {
+      if (error.message?.includes('reset link is invalid')) throw new PasswordResetError(RESET_LINK_INVALID, 410);
+      throw new Error('No se pudo cambiar la contraseña. Verifica que aplicaste supabase_password_resets.sql.');
+    }
+    return findUserById(data);
+  }
+  const reset = localPasswordResets.find(item =>
+    item.token_hash === tokenHash && !item.used_at && !item.revoked_at &&
+    new Date(item.expires_at).getTime() > Date.now());
+  const user = reset && localUsers.find(item => item.id === reset.user_id);
+  if (!user) throw new PasswordResetError(RESET_LINK_INVALID, 410);
+  const now = new Date().toISOString();
+  reset.used_at = now;
+  for (const other of localPasswordResets) {
+    if (other.user_id === user.id && !other.used_at && !other.revoked_at) other.revoked_at = now;
+  }
+  user.password_hash = passwordHash;
+  user.password_changed_at = now;
+  return user;
+}
+
 async function findUserByEmail(email) {
   if (supabase) {
     const { data, error } = await supabase
@@ -377,7 +478,7 @@ async function findUserById(id) {
   if (supabase) {
     const { data, error } = await supabase
       .from('users')
-      .select('id, email, full_name, role, is_active, created_at, max_profiles, account_expires_at')
+      .select('id, email, full_name, role, is_active, created_at, max_profiles, account_expires_at, password_changed_at')
       .eq('id', id)
       .limit(1)
       .maybeSingle();
@@ -614,6 +715,12 @@ const verifyToken = async (req, res, next) => {
         code: 'ACCOUNT_SUSPENDED'
       });
     }
+    if ((decoded.pwc ?? 0) !== passwordChangedMarker(user)) {
+      return res.status(401).json({
+        error: 'La contraseña de esta cuenta cambió. Inicia sesión nuevamente.',
+        code: 'SESSION_REVOKED',
+      });
+    }
     if (user.account_expires_at && new Date(user.account_expires_at).getTime() <= Date.now()) {
       return res.status(403).json({
         error: 'La cuenta venció. Contacta al administrador para renovarla.',
@@ -721,6 +828,42 @@ router.post('/invitation/accept', invitationLimiter, async (req, res) => {
   }
 });
 
+// Página del enlace de restablecimiento: a quién pertenece y hasta cuándo vale.
+router.get('/password-reset/:token', passwordResetLimiter, async (req, res) => {
+  const { token } = req.params;
+  if (!INVITATION_TOKEN_PATTERN.test(token)) {
+    return res.status(400).json({ error: 'El enlace para restablecer la contraseña no es válido.' });
+  }
+  try {
+    const reset = await findValidPasswordReset(hashInvitationToken(token));
+    if (!reset) return res.status(410).json({ error: RESET_LINK_INVALID });
+    res.json({ email: reset.user.email, expiresAt: reset.expiresAt });
+  } catch (error) {
+    console.error('[Auth] Error al consultar el enlace de restablecimiento:', error);
+    res.status(503).json({ error: 'No se pudo validar el enlace.' });
+  }
+});
+
+router.post('/password-reset/complete', passwordResetLimiter, async (req, res) => {
+  const { token, password } = req.body || {};
+  if (typeof token !== 'string' || !INVITATION_TOKEN_PATTERN.test(token)) {
+    return res.status(400).json({ error: 'El enlace para restablecer la contraseña no es válido.' });
+  }
+  if (typeof password !== 'string' || password.length < 12) {
+    return res.status(400).json({ error: 'La contraseña debe tener al menos 12 caracteres.' });
+  }
+  try {
+    const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+    const user = await completePasswordReset(hashInvitationToken(token), passwordHash);
+    console.log(`[Auth] Contraseña restablecida: ${user.email}`);
+    res.json({ message: 'Contraseña actualizada. Ya puedes iniciar sesión.', email: user.email });
+  } catch (error) {
+    if (error instanceof PasswordResetError) return res.status(error.status).json({ error: error.message });
+    console.error('[Auth] Error al restablecer la contraseña:', error);
+    res.status(503).json({ error: 'No se pudo cambiar la contraseña. Inténtalo nuevamente en unos minutos.' });
+  }
+});
+
 // Los planes son pagados: solo el administrador los asigna (al invitar o desde
 // PATCH /admin/users/:id/limits). Se mantiene la ruta para responder con un
 // mensaje claro a versiones antiguas del panel.
@@ -811,6 +954,39 @@ router.delete('/admin/invitations/:id', verifyToken, requireAdmin, async (req, r
   }
 });
 
+// El administrador genera un enlace de un solo uso para que el usuario elija una
+// nueva contraseña. Se muestra una sola vez y queda en el registro de accesos.
+router.post('/admin/users/:id/password-reset', verifyToken, requireAdmin, async (req, res) => {
+  if (!UUID_PATTERN.test(req.params.id)) {
+    return res.status(400).json({ error: 'El identificador de usuario no es válido.' });
+  }
+  try {
+    const token = randomBytes(32).toString('base64url');
+    const { expiresAt } = await createPasswordReset({
+      userId: req.params.id,
+      tokenHash: hashInvitationToken(token),
+      createdBy: req.user.userId,
+    });
+    recordAccess({
+      event: 'admin_password_reset_link',
+      profileOwnerId: req.params.id,
+      actorUserId: req.user.userId,
+      ip: req.ip,
+    });
+    const baseUrl = process.env.BASE_URL || `${req.protocol}://${req.get('host')}`;
+    const resetUrl = new URL(`/reset-password.html?token=${encodeURIComponent(token)}`, baseUrl).toString();
+    res.status(201).json({
+      resetUrl,
+      expiresAt,
+      message: 'Enlace generado. Cópialo ahora y envíalo al usuario; no volverá a mostrarse. Vence en 24 horas.',
+    });
+  } catch (error) {
+    if (error instanceof PasswordResetError) return res.status(error.status).json({ error: error.message });
+    console.error('[Auth] Error al crear enlace de restablecimiento:', error);
+    res.status(500).json({ error: error.message || 'No se pudo crear el enlace.' });
+  }
+});
+
 /**
  * POST /api/auth/login
  * Iniciar sesión y obtener un token JWT.
@@ -859,7 +1035,8 @@ router.post('/login', loginPerIpLimiter, loginPerAccountLimiter, async (req, res
       {
         userId: user.id,
         email: user.email,
-        role: user.role || 'user'
+        role: user.role || 'user',
+        pwc: passwordChangedMarker(user),
       },
       JWT_SECRET,
       { expiresIn: JWT_EXPIRES_IN }
@@ -1080,6 +1257,11 @@ if (process.env.NODE_ENV === 'test') {
     const user = localUsers.find(entry => entry.id === id);
     if (!user) throw new Error('Test user not found.');
     user.role = role;
+  };
+  authModule.expirePasswordResetsForTests = userId => {
+    for (const reset of localPasswordResets) {
+      if (reset.user_id === userId) reset.expires_at = new Date(Date.now() - 1000).toISOString();
+    }
   };
   authModule.createLocalUserForTests = async ({ email, password, fullName, role = 'user' }) => {
     if (supabase) throw new Error('Local test users cannot be created while Supabase is configured.');
