@@ -1,0 +1,5 @@
+# Solo la página de acceso es pública. Las fichas (/emergency) NO se bloquean
+# aquí a propósito: deben poder leerse para que el buscador vea su "noindex".
+User-agent: *
+Disallow: /api/
+Disallow: /api-docs
