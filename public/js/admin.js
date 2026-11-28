@@ -6,6 +6,7 @@ const invitationForm = document.getElementById('invitationForm');
 const invitationsTable = document.getElementById('invitationsTable');
 const invitationCount = document.getElementById('invitationCount');
 const invitationLink = document.getElementById('invitationLink');
+const resetLink = document.getElementById('resetLink');
 const medicalProfilesTable = document.getElementById('medicalProfilesTable');
 const medicalProfileCount = document.getElementById('medicalProfileCount');
 const medicalProfileDetails = document.getElementById('medicalProfileDetails');
@@ -197,7 +198,11 @@ function renderUsers() {
     deleteButton.type = 'button';
     deleteButton.disabled = user.id === currentUser.id;
     deleteButton.addEventListener('click', () => deleteUser(user));
-    actions.append(statusButton, deleteButton);
+    const resetButton = element('button', 'button button-secondary', 'Restablecer contraseña');
+    resetButton.type = 'button';
+    resetButton.setAttribute('aria-label', `Generar enlace para restablecer la contraseña de ${user.email}`);
+    resetButton.addEventListener('click', () => createPasswordResetLink(user));
+    actions.append(resetButton, statusButton, deleteButton);
     actionCell.append(actions);
 
     row.append(nameCell, emailCell, createdCell, statusCell, roleCell, limitsCell, actionCell);
@@ -206,12 +211,20 @@ function renderUsers() {
 }
 
 function showInvitationLink(url) {
-  invitationLink.replaceChildren();
-  invitationLink.hidden = false;
-  const label = element('label', '', 'Enlace de invitación (solo se muestra ahora)');
-  label.htmlFor = 'generatedInvitationUrl';
+  showCopyableLink(invitationLink, {
+    id: 'generatedInvitationUrl',
+    label: 'Enlace de invitación (solo se muestra ahora)',
+    copied: 'Enlace copiado. Envíalo directamente a la persona invitada.',
+  }, url);
+}
+
+function showCopyableLink(container, { id, label: labelText, copied }, url) {
+  container.replaceChildren();
+  container.hidden = false;
+  const label = element('label', '', labelText);
+  label.htmlFor = id;
   const input = element('input');
-  input.id = 'generatedInvitationUrl';
+  input.id = id;
   input.type = 'url';
   input.readOnly = true;
   input.value = url;
@@ -220,14 +233,14 @@ function showInvitationLink(url) {
   copy.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(url);
-      showMessage('Enlace copiado. Envíalo directamente a la persona invitada.', 'success');
+      showMessage(copied, 'success');
     } catch {
       input.focus();
       input.select();
       showMessage('No se pudo copiar automáticamente. Selecciona y copia el enlace.', 'error');
     }
   });
-  invitationLink.append(label, input, copy);
+  container.append(label, input, copy);
   input.focus();
   input.select();
 }
@@ -648,6 +661,23 @@ async function saveUserLimits(user, maxProfilesValue, accountExpiresAtValue) {
     editingLimits.delete(user.id);
     renderUsers();
     showMessage('Límite y vencimiento actualizados correctamente.', 'success');
+  } catch (error) {
+    showMessage(error.message);
+  }
+}
+
+async function createPasswordResetLink(user) {
+  if (!window.confirm(`¿Generar un enlace para que ${user.email} elija una nueva contraseña?
+
+Si ya había un enlace pendiente, dejará de funcionar. Cuando lo use, se cerrarán sus sesiones abiertas.`)) return;
+  try {
+    const result = await requestJson(`/api/auth/admin/users/${encodeURIComponent(user.id)}/password-reset`, { method: 'POST' });
+    showCopyableLink(resetLink, {
+      id: 'generatedResetUrl',
+      label: `Enlace para restablecer la contraseña de ${user.email} (solo se muestra ahora · vence en 24 h)`,
+      copied: `Enlace copiado. Envíalo solo a ${user.email} por un canal de confianza.`,
+    }, result.resetUrl);
+    showMessage(result.message, 'success');
   } catch (error) {
     showMessage(error.message);
   }

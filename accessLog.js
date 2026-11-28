@@ -33,6 +33,7 @@ const EVENTS = [
   'admin_rotate_qr',
   'admin_delete_profile',
   'admin_delete_user',
+  'admin_password_reset_link',
 ];
 const OUTCOMES = ['ok', 'paused', 'account_expired', 'account_suspended'];
 // Lo que el titular ve de su propia ficha.
