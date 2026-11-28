@@ -479,7 +479,7 @@
 
       <!-- Branding -->
       <div class="brand">
-        <div class="brand-icon">🚑</div>
+        <div class="brand-icon" aria-hidden="true">🚑</div>
         <h1>QR Emergencias</h1>
         <p>Plataforma segura de gestión de fichas médicas</p>
       </div>
@@ -499,7 +499,7 @@
             <div class="form-group">
               <label for="loginEmail">Correo Electrónico</label>
               <div class="input-wrapper">
-                <span class="input-icon">✉️</span>
+                <span class="input-icon" aria-hidden="true">✉️</span>
                 <input
                   type="email"
                   id="loginEmail"
@@ -514,7 +514,7 @@
             <div class="form-group">
               <label for="loginPassword">Contraseña</label>
               <div class="input-wrapper">
-                <span class="input-icon">🔒</span>
+                <span class="input-icon" aria-hidden="true">🔒</span>
                 <input
                   type="password"
                   id="loginPassword"
@@ -523,13 +523,13 @@
                   autocomplete="current-password"
                   required
                 >
-                <button type="button" class="toggle-password" data-password-toggle="loginPassword" aria-label="Mostrar contraseña">👁️</button>
+                <button type="button" class="toggle-password" data-password-toggle="loginPassword" aria-label="Mostrar contraseña" aria-pressed="false">👁️</button>
               </div>
             </div>
 
             <button type="submit" class="btn-auth" id="btnLogin">
               <div class="spinner"></div>
-              <span class="btn-text">🔐 Ingresar al Sistema</span>
+              <span class="btn-text"><span aria-hidden="true">🔐</span> Ingresar al Sistema</span>
             </button>
           </form>
           <p style="margin-top: 1rem; text-align: center; font-size: 0.85rem; color: var(--text-subtle);">
@@ -537,19 +537,19 @@
           </p>
         </div>
 
-        <div class="divider">acceso protegido con JWT</div>
+        <div class="divider">acceso seguro</div>
 
         <!-- Información de seguridad -->
         <div class="security-info">
-          <span style="font-size: 1.1rem; flex-shrink: 0;">🛡️</span>
+          <span style="font-size: 1.1rem; flex-shrink: 0;" aria-hidden="true">🛡️</span>
           <p>
-            El acceso requiere una invitación personal. Si necesitas una cuenta, solicita un enlace al administrador. Tu contraseña se protege con <strong style="color: var(--text-subtle);">bcrypt</strong>.
+            El acceso es solo por invitación. Si necesitas una cuenta, pide un enlace al administrador. Tu contraseña se guarda protegida: nadie puede verla, ni siquiera el administrador.
           </p>
         </div>
       </div>
 
       <div class="auth-footer">
-        Sistema QR Emergencias &mdash; Acceso cifrado con JWT
+        Sistema QR Emergencias &mdash; Conexión cifrada
       </div>
     </div>
   </div>
