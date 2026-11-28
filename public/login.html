@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Acceso seguro al sistema de gestión de fichas médicas QR Emergencias.">
   <title>Acceso Seguro — QR Emergencias</title>
+  <link rel="icon" href="/img/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/img/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/img/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="QR Emergencias">
+  <meta name="theme-color" content="#ef233c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -54,6 +60,8 @@
       --x: min(calc(94vw - 480px), calc(var(--h) * 1.762 - 250px));
       background-color: var(--bg-base);
       background-image: url('/img/login-bg.jpg');
+      /* AVIF/WebP pesan ~60% menos; el JPG de arriba queda para navegadores antiguos */
+      background-image: image-set(url('/img/login-bg.avif') type('image/avif'), url('/img/login-bg.webp') type('image/webp'), url('/img/login-bg.jpg') type('image/jpeg'));
       background-repeat: no-repeat;
       background-attachment: fixed;
       background-size: auto var(--h);

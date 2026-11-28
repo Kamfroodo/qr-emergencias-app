@@ -88,7 +88,9 @@ app.use((req, res, next) => {
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Archivos estáticos del Frontend
+// Archivos estáticos del Frontend. La base de tipos de Express 4 no conoce AVIF:
+// sin esto se serviría como application/octet-stream.
+express.static.mime.define({ 'image/avif': ['avif'] });
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Documentación interactiva de la API: activa en desarrollo; en producción solo
