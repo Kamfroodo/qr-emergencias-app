@@ -88,9 +88,7 @@ app.use((req, res, next) => {
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Archivos estáticos del Frontend. La base de tipos de Express 4 no conoce AVIF:
-// sin esto se serviría como application/octet-stream.
-express.static.mime.define({ 'image/avif': ['avif'] });
+// Archivos estáticos del Frontend.
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Documentación interactiva de la API: activa en desarrollo; en producción solo
@@ -399,7 +397,7 @@ app.get('/api/profiles/:id', verifyToken, async (req, res) => {
 // 🔒 PROTEGIDO: Requiere token JWT válido (Authorization: Bearer <token>)
 const createProfileHandlerLocked = async (req, res) => {
   try {
-    const body = req.body;
+    const body = req.body || {}; // Express 5: undefined si la petición no trae cuerpo
     const existingProfiles = await db.getAllProfiles(req.user.userId);
     if (req.user.maxProfiles !== null && existingProfiles.length >= req.user.maxProfiles) {
       return res.status(409).json({
@@ -527,7 +525,7 @@ app.post('/api/v1/profiles', verifyToken, createProfileHandler);
 app.patch('/api/profiles/:id/status', verifyToken, async (req, res) => {
   try {
     const { id } = req.params;
-    const updated = await db.toggleProfileStatus(id, req.body.is_active, req.user.userId);
+    const updated = await db.toggleProfileStatus(id, req.body?.is_active, req.user.userId);
 
     if (!updated) {
       return res.status(404).json({ error: 'Perfil no encontrado.' });
@@ -582,7 +580,7 @@ app.post('/api/admin/profiles/:id/rotate-token', verifyToken, requireAdmin, asyn
 app.put('/api/profiles/:id', verifyToken, async (req, res) => {
   try {
     const { id } = req.params;
-    const body = req.body;
+    const body = req.body || {}; // Express 5: undefined si la petición no trae cuerpo
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return res.status(400).json({ error: 'El cuerpo debe ser un objeto JSON.' });
     }

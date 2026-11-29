@@ -6,7 +6,7 @@
  * compartido (p. ej. Redis) para que los límites se sumen entre instancias.
  */
 
-const { rateLimit } = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 
@@ -26,13 +26,14 @@ const common = {
 };
 
 // Fuerza bruta contra una cuenta concreta: 10 intentos fallidos por IP + correo.
-// Los inicios de sesión correctos no cuentan.
+// Los inicios de sesión correctos no cuentan. ipKeyGenerator agrupa las IPv6 por
+// red (/56): cambiar de dirección dentro de la propia red no reinicia el contador.
 const loginPerAccountLimiter = rateLimit({
   ...common,
   windowMs: FIFTEEN_MINUTES,
   limit: 10,
   skipSuccessfulRequests: true,
-  keyGenerator: req => `${req.ip}|${normalizedEmail(req)}`,
+  keyGenerator: req => `${ipKeyGenerator(req.ip)}|${normalizedEmail(req)}`,
   handler: limitHandler('Demasiados intentos de inicio de sesión. Espera 15 minutos e inténtalo de nuevo.'),
 });
 
