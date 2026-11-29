@@ -999,7 +999,7 @@ router.post('/login', loginPerIpLimiter, loginPerAccountLimiter, async (req, res
     if (!req.is('application/json')) {
       return res.status(415).json({ error: 'El inicio de sesión debe enviarse como JSON.' });
     }
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
     if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
       return res.status(400).json({ error: 'El correo y la contraseña son obligatorios.' });
@@ -1121,7 +1121,7 @@ router.get('/admin/users', verifyToken, requireAdmin, async (req, res) => {
 });
 
 router.patch('/admin/users/:id/status', verifyToken, requireAdmin, async (req, res) => {
-  const { isActive } = req.body;
+  const { isActive } = req.body || {};
   if (!UUID_PATTERN.test(req.params.id)) {
     return res.status(400).json({ error: 'El identificador del usuario no es válido.' });
   }
@@ -1146,7 +1146,7 @@ router.patch('/admin/users/:id/status', verifyToken, requireAdmin, async (req, r
 });
 
 router.patch('/admin/users/:id/role', verifyToken, requireAdmin, async (req, res) => {
-  const { role } = req.body;
+  const { role } = req.body || {};
   if (!UUID_PATTERN.test(req.params.id)) {
     return res.status(400).json({ error: 'El identificador del usuario no es válido.' });
   }

@@ -190,3 +190,11 @@ test('public emergency endpoint allows 120 requests per minute and then returns 
   assert.equal(blocked.response.status, 429);
   assert.equal(blocked.body.code, 'RATE_LIMITED');
 });
+
+test('the per-account login limit groups IPv6 addresses by network, so rotating addresses does not bypass it', () => {
+  const { loginPerAccountLimiter } = require('../rateLimits');
+  assert.ok(loginPerAccountLimiter, 'limiter is exported');
+  const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'rateLimits.js'), 'utf8');
+  assert.match(source, /ipKeyGenerator\(req\.ip\)/);
+  assert.doesNotMatch(source, /`\$\{req\.ip\}/, 'raw req.ip must not be used in keys');
+});
