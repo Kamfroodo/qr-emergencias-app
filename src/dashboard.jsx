@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import countLabel from './countLabel.js';
 
 const emptyProfile = () => ({
   fullName: '',
@@ -207,7 +208,7 @@ function Dashboard() {
     const names = { 1: 'Plan Individual', 5: 'Plan Familiar', 100: 'Plan Institución' };
     if (currentUser.maxProfiles) {
       return {
-        name: names[currentUser.maxProfiles] || `Plan (${currentUser.maxProfiles} fichas)`,
+        name: names[currentUser.maxProfiles] || `Plan (${countLabel(currentUser.maxProfiles, 'ficha', 'fichas')})`,
         limitText: `${currentUser.maxProfiles} ${currentUser.maxProfiles === 1 ? 'ficha' : 'fichas'} máx`,
         expires,
       };
@@ -499,7 +500,7 @@ function ProfileCard({ profile, onEdit, onDelete, onToggle, onRotate, onAccessLo
       <div className="card-body">
         <div className="card-item"><span className="label">Contacto principal</span><span className="val">{profile.primaryContact?.name || 'No registrado'}</span></div>
         <div className="card-item"><span className="label">Teléfono</span><span className="val">{profile.primaryContact?.phone || 'No asignado'}</span></div>
-        <div className="card-item"><span className="label">Alertas médicas</span><span className="val">{profile.allergiesCount || 0} alergias · {profile.conditionsCount || 0} afecciones</span></div>
+        <div className="card-item"><span className="label">Alertas médicas</span><span className="val">{countLabel(profile.allergiesCount, 'alergia', 'alergias')} · {countLabel(profile.conditionsCount, 'afección', 'afecciones')}</span></div>
       </div>
       <div className="profile-actions">
         <a className="btn btn-secondary btn-sm" href={emergencyUrl} target="_blank" rel="noreferrer" aria-label={`Ver ficha de ${profile.fullName} (se abre en otra pestaña)`}><ActionIcon>👁</ActionIcon>Ver ficha</a>
