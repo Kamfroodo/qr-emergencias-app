@@ -85,6 +85,14 @@ app.use((req, res, next) => {
   next();
 });
 
+// Datos médicos y sesiones: ningún navegador ni caché intermedio debe guardarlos.
+app.use((req, res, next) => {
+  if (req.path.startsWith('/api/') || req.path.startsWith('/emergency/')) {
+    res.set('Cache-Control', 'no-store');
+  }
+  next();
+});
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -118,6 +126,61 @@ app.use('/api/auth', authRouter);
 function requireAdmin(req, res, next) {
   if (req.user?.role !== 'admin') {
     return res.status(403).json({ error: 'Se requieren privilegios de administrador.' });
+  }
+  next();
+}
+
+// Tope de tamaño de los campos de la ficha: sin él, una cuenta podría llenar la base
+// con textos enormes (el cuerpo de la petición ya está limitado a 100 KB).
+const PROFILE_TEXT_MAX = 200;
+const PROFILE_NOTES_MAX = 5000;
+const PROFILE_LIST_MAX_ITEMS = 50;
+const PROFILE_LIST_ITEM_MAX = 300;
+const PROFILE_TEXT_FIELDS = [
+  'fullName', 'profile_name', 'birthDate', 'birth_date', 'nationalId', 'national_id',
+  'bloodType', 'blood_type', 'preferredHospital', 'preferred_hospital',
+];
+const PROFILE_LIST_FIELDS = ['allergies', 'conditions', 'critical_conditions', 'medications'];
+const PROFILE_OBJECT_FIELDS = ['primaryContact', 'secondaryContact', 'insurance'];
+
+function oversizedText(value, max) {
+  return typeof value === 'string' && value.length > max;
+}
+
+function profileFieldsTooLong(body) {
+  for (const field of PROFILE_TEXT_FIELDS) {
+    if (oversizedText(body[field], PROFILE_TEXT_MAX)) return field;
+  }
+  for (const field of ['medicalNotes', 'medical_notes']) {
+    if (oversizedText(body[field], PROFILE_NOTES_MAX)) return field;
+  }
+  for (const field of PROFILE_LIST_FIELDS) {
+    const value = body[field];
+    if (Array.isArray(value)) {
+      if (value.length > PROFILE_LIST_MAX_ITEMS ||
+          value.some(item => oversizedText(item, PROFILE_LIST_ITEM_MAX))) return field;
+    } else if (oversizedText(value, PROFILE_LIST_MAX_ITEMS * PROFILE_LIST_ITEM_MAX)) {
+      return field;
+    }
+  }
+  for (const field of PROFILE_OBJECT_FIELDS) {
+    const value = body[field];
+    if (value && typeof value === 'object' &&
+        Object.values(value).some(item => oversizedText(item, PROFILE_TEXT_MAX))) return field;
+  }
+  return null;
+}
+
+function limitProfileFieldSizes(req, res, next) {
+  const body = req.body;
+  if (body && typeof body === 'object' && !Array.isArray(body)) {
+    const field = profileFieldsTooLong(body);
+    if (field) {
+      return res.status(400).json({
+        error: `El campo "${field}" es demasiado largo.`,
+        code: 'FIELD_TOO_LONG',
+      });
+    }
   }
   next();
 }
@@ -517,8 +580,8 @@ const createProfileHandlerLocked = async (req, res) => {
 const createProfileHandler = (req, res) =>
   withProfileCreationLock(req.user.userId, () => createProfileHandlerLocked(req, res));
 
-app.post('/api/profiles', verifyToken, createProfileHandler);
-app.post('/api/v1/profiles', verifyToken, createProfileHandler);
+app.post('/api/profiles', verifyToken, limitProfileFieldSizes, createProfileHandler);
+app.post('/api/v1/profiles', verifyToken, limitProfileFieldSizes, createProfileHandler);
 
 // 5. Alternar estado Activo / Pausado de una ficha (Interruptor de seguridad)
 // 🔒 PROTEGIDO: Requiere token JWT válido
@@ -577,7 +640,7 @@ app.post('/api/admin/profiles/:id/rotate-token', verifyToken, requireAdmin, asyn
 
 // 6. Actualizar perfil existente
 // 🔒 PROTEGIDO: Requiere token JWT válido
-app.put('/api/profiles/:id', verifyToken, async (req, res) => {
+app.put('/api/profiles/:id', verifyToken, limitProfileFieldSizes, async (req, res) => {
   try {
     const { id } = req.params;
     const body = req.body || {}; // Express 5: undefined si la petición no trae cuerpo
