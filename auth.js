@@ -384,6 +384,22 @@ function passwordChangedMarker(user) {
   return user?.password_changed_at ? new Date(user.password_changed_at).getTime() : 0;
 }
 
+// Cierra todas las sesiones de la cuenta: mueve el marcador (password_changed_at)
+// que cada token lleva en su claim `pwc`, así que los tokens emitidos antes dejan de
+// valer aunque no hayan vencido. Reutiliza la columna existente: no requiere SQL nuevo.
+async function revokeUserSessions(userId) {
+  const user = await findUserById(userId);
+  if (!user) return false;
+  const now = new Date(Math.max(Date.now(), passwordChangedMarker(user) + 1)).toISOString();
+  if (supabase) {
+    const { error } = await supabase.from('users').update({ password_changed_at: now }).eq('id', userId);
+    if (error) throw databaseUnavailable('cerrar las sesiones', error);
+    return true;
+  }
+  user.password_changed_at = now;
+  return true;
+}
+
 async function createPasswordReset({ userId, tokenHash, createdBy }) {
   const expiresAt = new Date(Date.now() + PASSWORD_RESET_LIFETIME_MS).toISOString();
   if (supabase) {
@@ -1087,12 +1103,32 @@ router.post('/login', loginPerIpLimiter, loginPerAccountLimiter, async (req, res
  * Borra la cookie de sesión. Exige la cabecera anti-CSRF para que otro sitio
  * no pueda cerrar la sesión del usuario.
  */
-router.post('/logout', (req, res) => {
+router.post('/logout', async (req, res) => {
   if (!hasCsrfHeader(req)) {
     return res.status(403).json({ error: 'Solicitud rechazada por seguridad.', code: 'CSRF_HEADER_REQUIRED' });
   }
+
+  // Con un token válido, además de borrar la cookie se invalida en el servidor:
+  // si alguien copió el token, deja de servir. Cierra las sesiones de la cuenta en
+  // todos los dispositivos. Un token vencido, falso o ya revocado no revoca nada.
+  let sessionsRevoked = false;
+  const { token } = getRequestToken(req);
+  if (token) {
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET, { algorithms: [JWT_ALGORITHM] });
+      const user = await findUserById(decoded.userId);
+      if (user && (decoded.pwc ?? 0) === passwordChangedMarker(user)) {
+        sessionsRevoked = await revokeUserSessions(user.id);
+      }
+    } catch (error) {
+      if (!['TokenExpiredError', 'JsonWebTokenError', 'NotBeforeError'].includes(error.name)) {
+        console.error('[Auth] No se pudo invalidar la sesión al cerrarla:', error);
+      }
+    }
+  }
+
   res.clearCookie(SESSION_COOKIE, sessionCookieOptions());
-  res.json({ message: 'Sesión cerrada.' });
+  res.json({ message: 'Sesión cerrada.', sessionsRevoked });
 });
 
 /**
