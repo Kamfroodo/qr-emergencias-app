@@ -111,3 +111,39 @@ test('profile fields have a size cap on create and update', async () => {
   const update = await call(`/api/profiles/${ok.body.id}`, { method: 'PUT', body: { medicalNotes: 'y'.repeat(5001) }, headers: bearer });
   assert.equal(update.response.status, 400);
 });
+
+test('logout invalidates the token on the server, not just the cookie', async () => {
+  const email = `logout-${randomUUID()}@example.com`;
+  await createLocalUserForTests({ email, password: PASSWORD, fullName: 'Logout' });
+  const asBearer = await call('/api/auth/login', { method: 'POST', body: { email, password: PASSWORD }, headers: { 'X-Auth-Mode': 'bearer' } });
+  const copied = { Authorization: `Bearer ${asBearer.body.token}` };
+  assert.equal((await call('/api/auth/me', { headers: copied })).response.status, 200);
+
+  const out = await call('/api/auth/logout', { method: 'POST', headers: { ...CSRF, ...copied } });
+  assert.equal(out.response.status, 200);
+  assert.equal(out.body.sessionsRevoked, true);
+
+  // El token copiado ya no sirve, aunque no haya vencido.
+  const after = await call('/api/auth/me', { headers: copied });
+  assert.equal(after.response.status, 401);
+  assert.equal(after.body.code, 'SESSION_REVOKED');
+
+  // Y se puede volver a iniciar sesión con normalidad.
+  const again = await call('/api/auth/login', { method: 'POST', body: { email, password: PASSWORD }, headers: { 'X-Auth-Mode': 'bearer' } });
+  assert.equal(again.response.status, 200);
+  assert.equal((await call('/api/auth/me', { headers: { Authorization: `Bearer ${again.body.token}` } })).response.status, 200);
+});
+
+test('logout without a valid token revokes nothing and still succeeds', async () => {
+  const noToken = await call('/api/auth/logout', { method: 'POST', headers: CSRF });
+  assert.equal(noToken.response.status, 200);
+  assert.equal(noToken.body.sessionsRevoked, false);
+
+  const forged = jwt.sign({ userId: randomUUID(), pwc: 0 }, 'otra-clave');
+  const bad = await call('/api/auth/logout', { method: 'POST', headers: { ...CSRF, Authorization: `Bearer ${forged}` } });
+  assert.equal(bad.response.status, 200);
+  assert.equal(bad.body.sessionsRevoked, false);
+
+  // El token del usuario activo sigue valiendo: nadie ajeno pudo cerrar su sesión.
+  assert.equal((await call('/api/auth/me', { headers: bearer })).response.status, 200);
+});
