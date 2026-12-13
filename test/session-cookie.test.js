@@ -74,7 +74,7 @@ test('browser login sets an httpOnly, SameSite=Strict session cookie and does no
   assert.match(cookie, /;\s*SameSite=Strict/i);
   assert.match(cookie, /;\s*Path=\//i);
   const maxAge = Number(cookie.match(/Max-Age=(\d+)/i)?.[1]);
-  assert.ok(maxAge > 23 * 3600 && maxAge <= 24 * 3600, `vence con el JWT (${maxAge}s)`);
+  assert.ok(maxAge > 11 * 3600 && maxAge <= 12 * 3600, `vence con el JWT (${maxAge}s)`);
 });
 
 test('API clients can still ask for a bearer token', async () => {

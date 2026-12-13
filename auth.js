@@ -27,7 +27,8 @@ if (process.env.NODE_ENV === 'production' &&
     (!process.env.JWT_SECRET || Buffer.byteLength(process.env.JWT_SECRET) < 32)) {
   throw new Error('En producción, JWT_SECRET debe tener al menos 32 bytes aleatorios.');
 }
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '24h';
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '12h';
+const JWT_ALGORITHM = 'HS256';
 
 // ==========================================
 // Sesión en cookie httpOnly
@@ -84,6 +85,8 @@ function hasCsrfHeader(req) {
   return Boolean(req.get(CSRF_HEADER));
 }
 const BCRYPT_ROUNDS = 12;
+// Hash válido de una contraseña al azar: iguala el tiempo de login cuando el correo no existe.
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync(randomBytes(16).toString('hex'), BCRYPT_ROUNDS);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function databaseUnavailable(action, error) {
@@ -707,7 +710,7 @@ const verifyToken = async (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.verify(token, JWT_SECRET, { algorithms: [JWT_ALGORITHM] });
     const user = await findUserById(decoded.userId);
     if (!user || user.is_active === false) {
       return res.status(401).json({
@@ -808,7 +811,7 @@ router.post('/invitation/accept', invitationLimiter, async (req, res) => {
   try {
     const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
     const user = await acceptInvitation(hashInvitationToken(token), passwordHash);
-    console.log(`[Auth] Invitación aceptada: ${user.email}`);
+    console.log(`[Auth] Invitación aceptada: cuenta ${user.id}`);
     res.status(201).json({
       message: 'Cuenta activada. Ya puedes iniciar sesión.',
       user: publicUser(user),
@@ -855,7 +858,7 @@ router.post('/password-reset/complete', passwordResetLimiter, async (req, res) =
   try {
     const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
     const user = await completePasswordReset(hashInvitationToken(token), passwordHash);
-    console.log(`[Auth] Contraseña restablecida: ${user.email}`);
+    console.log(`[Auth] Contraseña restablecida: cuenta ${user.id}`);
     res.json({ message: 'Contraseña actualizada. Ya puedes iniciar sesión.', email: user.email });
   } catch (error) {
     if (error instanceof PasswordResetError) return res.status(error.status).json({ error: error.message });
@@ -983,7 +986,7 @@ router.post('/admin/users/:id/password-reset', verifyToken, requireAdmin, async 
   } catch (error) {
     if (error instanceof PasswordResetError) return res.status(error.status).json({ error: error.message });
     console.error('[Auth] Error al crear enlace de restablecimiento:', error);
-    res.status(500).json({ error: error.message || 'No se pudo crear el enlace.' });
+    res.status(500).json({ error: 'No se pudo crear el enlace.' });
   }
 });
 
@@ -1008,20 +1011,22 @@ router.post('/login', loginPerIpLimiter, loginPerAccountLimiter, async (req, res
     // Buscar usuario por correo
     const user = await findUserByEmail(email);
 
-    if (user?.is_active === false) {
-      return res.status(403).json({
-        error: 'La cuenta está suspendida. Contacta al administrador.',
-        code: 'ACCOUNT_SUSPENDED'
-      });
-    }
-
-    // Comparar contraseña (timing-safe gracias a bcrypt.compare)
+    // Siempre se ejecuta bcrypt (contra un hash falso si la cuenta no existe) para
+    // que el tiempo de respuesta no revele qué correos están registrados.
     const passwordField = user?.password_hash || user?.passwordHash;
-    const isValid = user && passwordField && await bcrypt.compare(password, passwordField);
+    const passwordMatches = await bcrypt.compare(password, passwordField || DUMMY_PASSWORD_HASH);
+    const isValid = Boolean(user && passwordField && passwordMatches);
 
     if (!isValid) {
       // Mismo mensaje para no revelar si el email existe o no
       return res.status(401).json({ error: 'Credenciales inválidas. Verifica tu correo y contraseña.' });
+    }
+    // El estado de la cuenta solo se revela a quien conoce la contraseña.
+    if (user.is_active === false) {
+      return res.status(403).json({
+        error: 'La cuenta está suspendida. Contacta al administrador.',
+        code: 'ACCOUNT_SUSPENDED'
+      });
     }
     if (user.account_expires_at && new Date(user.account_expires_at).getTime() <= Date.now()) {
       return res.status(403).json({
@@ -1039,13 +1044,13 @@ router.post('/login', loginPerIpLimiter, loginPerAccountLimiter, async (req, res
         pwc: passwordChangedMarker(user),
       },
       JWT_SECRET,
-      { expiresIn: JWT_EXPIRES_IN }
+      { expiresIn: JWT_EXPIRES_IN, algorithm: JWT_ALGORITHM }
     );
 
     const expiresAtMs = jwt.decode(token).exp * 1000;
     const expiresAt = new Date(expiresAtMs).toISOString();
 
-    console.log(`[Auth] Login exitoso: ${user.email}`);
+    console.log(`[Auth] Login exitoso: cuenta ${user.id}`);
 
     // El navegador recibe la sesión solo en la cookie httpOnly. El token en el
     // cuerpo se entrega únicamente a clientes de API que lo piden explícitamente.
@@ -1263,7 +1268,7 @@ if (process.env.NODE_ENV === 'test') {
       if (reset.user_id === userId) reset.expires_at = new Date(Date.now() - 1000).toISOString();
     }
   };
-  authModule.createLocalUserForTests = async ({ email, password, fullName, role = 'user' }) => {
+  authModule.createLocalUserForTests = async ({ email, password, fullName, role = 'user', isActive = true }) => {
     if (supabase) throw new Error('Local test users cannot be created while Supabase is configured.');
     const user = await saveUser({
       id: uuidv4(),
@@ -1271,7 +1276,7 @@ if (process.env.NODE_ENV === 'test') {
       password_hash: await bcrypt.hash(password, BCRYPT_ROUNDS),
       full_name: fullName,
       role,
-      is_active: true,
+      is_active: isActive,
       max_profiles: null,
       account_expires_at: null,
       created_at: new Date().toISOString(),
