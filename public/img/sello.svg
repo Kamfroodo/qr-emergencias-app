@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 640" role="img" aria-labelledby="t">
+<title id="t">Sello QR Emergencias — Plataforma segura de gestión de fichas médicas</title>
+<defs>
+<linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a5f"/><stop offset=".55" stop-color="#d7263d"/><stop offset="1" stop-color="#8f1226"/></linearGradient>
+<linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2a40"/><stop offset="1" stop-color="#0c1424"/></linearGradient>
+<linearGradient id="rib" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2c46"/><stop offset="1" stop-color="#0b1222"/></linearGradient>
+<linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4d5a"/><stop offset="1" stop-color="#e02a3c"/></linearGradient>
+<filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
+<filter id="tglow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+<path id="arc" d="M96 168 Q300 96 504 168"/>
+</defs>
+<!-- resplandor -->
+<path d="M300 14 L560 112 V330 C560 470 440 570 300 628 C160 570 40 470 40 330 V112 Z" fill="none" stroke="#ef233c" stroke-width="14" opacity=".75" filter="url(#glow)"/>
+<!-- borde y cuerpo -->
+<path d="M300 14 L560 112 V330 C560 470 440 570 300 628 C160 570 40 470 40 330 V112 Z" fill="url(#rim)"/>
+<path d="M300 34 L542 124 V330 C542 458 432 552 300 608 C168 552 58 458 58 330 V124 Z" fill="#1a0c14"/>
+<path d="M300 46 L530 132 V330 C530 450 428 540 300 594 C172 540 70 450 70 330 V132 Z" fill="url(#fill)" stroke="#8aa0b8" stroke-opacity=".5" stroke-width="1.5"/>
+<path d="M300 46 V594" stroke="#fff" stroke-opacity=".06" stroke-width="1"/>
+<!-- remaches -->
+<g fill="#ff8a90" stroke="#7a1022" stroke-width="2"><circle cx="300" cy="24" r="5"/><circle cx="64" cy="130" r="6"/><circle cx="536" cy="130" r="6"/><circle cx="300" cy="617" r="5"/></g>
+<!-- lema curvo -->
+<text font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" fill="#b6c4d6" letter-spacing="1"><textPath href="#arc" startOffset="50%" text-anchor="middle">RESPUESTA INMEDIATA · ACCESO PROTEGIDO</textPath></text>
+<!-- título -->
+<g font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="50" text-anchor="middle">
+<text x="300" y="232" fill="#ef233c" stroke="#ef233c" stroke-width="6" opacity=".7" filter="url(#tglow)" textLength="380" lengthAdjust="spacingAndGlyphs">QR EMERGENCIAS</text>
+<text x="300" y="232" fill="#fff" stroke="#e02a3c" stroke-width="2" paint-order="stroke" textLength="380" lengthAdjust="spacingAndGlyphs">QR EMERGENCIAS</text></g>
+<!-- QR decorativo -->
+<g transform="translate(112 262)"><g opacity="0.55" fill="#7dd3e8"><rect x="40" y="0" width="8" height="8"/><rect x="60" y="0" width="8" height="8"/><rect x="70" y="0" width="8" height="8"/><rect x="50" y="10" width="8" height="8"/><rect x="70" y="20" width="8" height="8"/><rect x="80" y="20" width="8" height="8"/><rect x="60" y="30" width="8" height="8"/><rect x="80" y="30" width="8" height="8"/><rect x="20" y="40" width="8" height="8"/><rect x="10" y="50" width="8" height="8"/><rect x="20" y="50" width="8" height="8"/><rect x="40" y="50" width="8" height="8"/><rect x="50" y="50" width="8" height="8"/><rect x="60" y="50" width="8" height="8"/><rect x="70" y="50" width="8" height="8"/><rect x="80" y="50" width="8" height="8"/><rect x="40" y="60" width="8" height="8"/><rect x="50" y="60" width="8" height="8"/><rect x="80" y="60" width="8" height="8"/><rect x="0" y="70" width="8" height="8"/><rect x="20" y="70" width="8" height="8"/><rect x="30" y="70" width="8" height="8"/><rect x="40" y="70" width="8" height="8"/><rect x="80" y="70" width="8" height="8"/><rect x="0" y="80" width="8" height="8"/><rect x="10" y="80" width="8" height="8"/><rect x="20" y="80" width="8" height="8"/><rect x="30" y="80" width="8" height="8"/><rect x="40" y="80" width="8" height="8"/><rect x="70" y="80" width="8" height="8"/><rect x="0" y="90" width="8" height="8"/><rect x="80" y="90" width="8" height="8"/><rect x="50" y="100" width="8" height="8"/><rect x="70" y="100" width="8" height="8"/><rect x="80" y="100" width="8" height="8"/><rect x="40" y="110" width="8" height="8"/><rect x="70" y="110" width="8" height="8"/><rect x="40" y="120" width="8" height="8"/><rect x="50" y="120" width="8" height="8"/><rect x="60" y="120" width="8" height="8"/><rect x="70" y="120" width="8" height="8"/><rect x="40" y="130" width="8" height="8"/><rect x="60" y="130" width="8" height="8"/><rect x="70" y="130" width="8" height="8"/><rect x="1.5" y="1.5" width="31" height="31" rx="4" fill="none" stroke="#7dd3e8" stroke-width="3"/><rect x="11" y="11" width="12" height="12" rx="2" fill="#7dd3e8"/><rect x="1.5" y="97.5" width="31" height="31" rx="4" fill="none" stroke="#7dd3e8" stroke-width="3"/><rect x="11" y="107" width="12" height="12" rx="2" fill="#7dd3e8"/></g></g>
+<g transform="translate(488 262) scale(-1 1)"><g opacity="0.55" fill="#7dd3e8"><rect x="40" y="0" width="8" height="8"/><rect x="60" y="0" width="8" height="8"/><rect x="70" y="0" width="8" height="8"/><rect x="50" y="10" width="8" height="8"/><rect x="70" y="20" width="8" height="8"/><rect x="80" y="20" width="8" height="8"/><rect x="60" y="30" width="8" height="8"/><rect x="80" y="30" width="8" height="8"/><rect x="20" y="40" width="8" height="8"/><rect x="10" y="50" width="8" height="8"/><rect x="20" y="50" width="8" height="8"/><rect x="40" y="50" width="8" height="8"/><rect x="50" y="50" width="8" height="8"/><rect x="60" y="50" width="8" height="8"/><rect x="70" y="50" width="8" height="8"/><rect x="80" y="50" width="8" height="8"/><rect x="40" y="60" width="8" height="8"/><rect x="50" y="60" width="8" height="8"/><rect x="80" y="60" width="8" height="8"/><rect x="0" y="70" width="8" height="8"/><rect x="20" y="70" width="8" height="8"/><rect x="30" y="70" width="8" height="8"/><rect x="40" y="70" width="8" height="8"/><rect x="80" y="70" width="8" height="8"/><rect x="0" y="80" width="8" height="8"/><rect x="10" y="80" width="8" height="8"/><rect x="20" y="80" width="8" height="8"/><rect x="30" y="80" width="8" height="8"/><rect x="40" y="80" width="8" height="8"/><rect x="70" y="80" width="8" height="8"/><rect x="0" y="90" width="8" height="8"/><rect x="80" y="90" width="8" height="8"/><rect x="50" y="100" width="8" height="8"/><rect x="70" y="100" width="8" height="8"/><rect x="80" y="100" width="8" height="8"/><rect x="40" y="110" width="8" height="8"/><rect x="70" y="110" width="8" height="8"/><rect x="40" y="120" width="8" height="8"/><rect x="50" y="120" width="8" height="8"/><rect x="60" y="120" width="8" height="8"/><rect x="70" y="120" width="8" height="8"/><rect x="40" y="130" width="8" height="8"/><rect x="60" y="130" width="8" height="8"/><rect x="70" y="130" width="8" height="8"/><rect x="1.5" y="1.5" width="31" height="31" rx="4" fill="none" stroke="#7dd3e8" stroke-width="3"/><rect x="11" y="11" width="12" height="12" rx="2" fill="#7dd3e8"/><rect x="1.5" y="97.5" width="31" height="31" rx="4" fill="none" stroke="#7dd3e8" stroke-width="3"/><rect x="11" y="107" width="12" height="12" rx="2" fill="#7dd3e8"/></g></g>
+<path d="M104 250 h-12 v12 M496 250 h12 v12" fill="none" stroke="#7dd3e8" stroke-opacity=".6" stroke-width="2.5"/>
+<g fill="none" stroke="#5fb3c9" stroke-opacity=".5" stroke-width="2"><path d="M112 330 H80 L66 318"/><path d="M488 330 H520 L534 318"/></g>
+<g fill="#7dd3e8" fill-opacity=".6"><path d="M84 300h8v-8h8v8h8v8h-8v8h-8v-8h-8z" transform="translate(-8 14)"/><path d="M84 300h8v-8h8v8h8v8h-8v8h-8v-8h-8z" transform="translate(412 -26)"/></g>
+<!-- placa central -->
+<rect x="232" y="252" width="136" height="136" rx="28" fill="#2a0f1a" stroke="#ff5a5f" stroke-width="3"/>
+<rect x="232" y="252" width="136" height="136" rx="28" fill="none" stroke="#ef233c" stroke-width="8" opacity=".35" filter="url(#tglow)"/>
+<!-- ambulancia -->
+<g transform="translate(298 328)">
+<ellipse cx="0" cy="26" rx="46" ry="5" fill="#000" opacity=".35"/>
+<path d="M-44 14 V-4 Q-44 -8 -40 -10 L-29 -24 Q-26 -27 -21 -27 H-8 V14 Z" fill="#f4f6fa"/>
+<path d="M-37 -10 L-28 -21 H-15 V-10 Z" fill="#59b4ee"/>
+<path d="M-8 -41 H38 Q44 -41 44 -35 V14 H-8 Z" fill="#f4f6fa"/>
+<path d="M-8 -41 H38 Q44 -41 44 -35 V-6 H-8 Z" fill="url(#red)"/>
+<path d="M22 -33 h6 v8 h8 v6 h-8 v8 h-6 v-8 h-8 v-6 h8z" fill="#fff"/>
+<rect x="-36" y="-33" width="9" height="7" rx="2.5" fill="#ef233c"/>
+<rect x="-45" y="2" width="5" height="7" rx="2" fill="#ffc83d"/>
+<g fill="#2b2848"><circle cx="-24" cy="14" r="12"/><circle cx="24" cy="14" r="12"/></g>
+<g fill="#fff"><circle cx="-24" cy="14" r="6.5"/><circle cx="24" cy="14" r="6.5"/></g>
+<g fill="#9aa3b5"><circle cx="-24" cy="14" r="2.5"/><circle cx="24" cy="14" r="2.5"/></g>
+</g>
+<!-- cinta -->
+<path d="M44 452 L100 452 V506 L44 506 L66 479 Z" fill="#b01a2f"/>
+<path d="M556 452 L500 452 V506 L556 506 L534 479 Z" fill="#b01a2f"/>
+<path d="M44 452 L100 452 V506 L44 506 L66 479 Z" fill="none" stroke="#ff5a5f" stroke-width="2" stroke-linejoin="round"/>
+<path d="M556 452 L500 452 V506 L556 506 L534 479 Z" fill="none" stroke="#ff5a5f" stroke-width="2" stroke-linejoin="round"/>
+<path d="M62 420 Q300 400 538 420 V484 Q300 504 62 484 Z" fill="url(#rib)" stroke="#ff5a5f" stroke-width="3" stroke-linejoin="round"/>
+<g font-family="Arial, Helvetica, sans-serif" font-weight="800" text-anchor="middle">
+<text x="300" y="468" font-size="35" fill="#fff" textLength="398" lengthAdjust="spacingAndGlyphs">PLATAFORMA SEGURA</text>
+<text x="300" y="528" font-size="21" font-weight="700" fill="#e2e8f0" textLength="170" lengthAdjust="spacingAndGlyphs">DE GESTIÓN DE</text>
+<text x="300" y="556" font-size="21" font-weight="700" fill="#e2e8f0" textLength="190" lengthAdjust="spacingAndGlyphs">FICHAS MÉDICAS</text></g>
+</svg>
